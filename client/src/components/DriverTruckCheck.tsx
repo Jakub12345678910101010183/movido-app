@@ -58,9 +58,15 @@ async function retry<T extends { error: { message: string } | null }>(run: () =>
 
 type Done = { critical: boolean; fails: number };
 
-export function DriverTruckCheck({ orgId, driverId, vehicleId, onClose }: {
+export function DriverTruckCheck({ orgId, driverId, vehicleId: assignedVehicleId, onClose }: {
   orgId: string; driverId: number; vehicleId: number | null; onClose: () => void;
 }) {
+  // Drivers often take a different truck each day: with no vehicle on the
+  // driver record, let them pick the one they are checking (the RPC verifies
+  // it belongs to their company).
+  const [pickedVehicleId, setPickedVehicleId] = useState<number | null>(null);
+  const [fleet, setFleet] = useState<{ id: number; vehicle_id: string; registration: string | null }[] | null>(null);
+  const vehicleId = assignedVehicleId ?? pickedVehicleId;
   const requestId = useRef(newRequestId());
   const padRef = useRef<SignaturePadHandle>(null);
   const [vehicle, setVehicle] = useState<{ vehicle_id: string; registration: string | null } | null>(null);
@@ -72,6 +78,12 @@ export function DriverTruckCheck({ orgId, driverId, vehicleId, onClose }: {
   const [hasSignature, setHasSignature] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
+
+  useEffect(() => {
+    if (assignedVehicleId) return;
+    void supabase.from("vehicles").select("id, vehicle_id, registration").order("vehicle_id")
+      .then(({ data }) => setFleet((data ?? []) as { id: number; vehicle_id: string; registration: string | null }[]));
+  }, [assignedVehicleId]);
 
   useEffect(() => {
     if (!vehicleId) return;
@@ -95,9 +107,22 @@ export function DriverTruckCheck({ orgId, driverId, vehicleId, onClose }: {
   if (!vehicleId) {
     return (
       <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 space-y-3">
-        <p className="font-semibold">No vehicle assigned</p>
-        <p className="text-sm text-muted-foreground">Ask the office to assign your vehicle, then do the check.</p>
-        <Button variant="outline" onClick={onClose}>Back</Button>
+        <p className="font-semibold">Which vehicle are you checking?</p>
+        {fleet === null ? (
+          <p className="text-sm text-muted-foreground">Loading vehicles...</p>
+        ) : fleet.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No vehicles found. Ask the office to add your vehicle, then do the check.</p>
+        ) : (
+          <div className="grid gap-2">
+            {fleet.map((v) => (
+              <Button key={v.id} variant="outline" className="justify-between h-auto py-3" onClick={() => setPickedVehicleId(v.id)}>
+                <span className="font-mono font-semibold">{v.registration || v.vehicle_id}</span>
+                <span className="text-xs text-muted-foreground">{v.vehicle_id}</span>
+              </Button>
+            ))}
+          </div>
+        )}
+        <Button variant="ghost" onClick={onClose}>Back</Button>
       </div>
     );
   }
