@@ -1,0 +1,8 @@
+# Per-function settings for `supabase functions deploy`. Functions not listed
+# here keep the default verify_jwt = true (the Supabase gateway rejects calls
+# without a valid user JWT before the function runs).
+
+[functions.stripe-webhook]
+# Stripe cannot send a Supabase JWT; the function authenticates every request
+# by its Stripe-Signature header (STRIPE_WEBHOOK_SECRET) instead.
+verify_jwt = false

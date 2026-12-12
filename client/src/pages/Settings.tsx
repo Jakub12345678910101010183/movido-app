@@ -24,6 +24,7 @@ import {
   Shield,
   Loader2,
   Brain, Fuel,
+  CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthContext } from "@/contexts/AuthContext";
@@ -339,13 +340,35 @@ export default function Settings() {
   );
 }
 
+// Statuses (organizations.plan_status, written by stripe-webhook) for which the
+// company has a Stripe subscription to manage.
+function hasManageableSubscription(planStatus: string): boolean {
+  return planStatus === "active" || planStatus === "past_due";
+}
+
+function portalErrorMessage(code: string | undefined): string {
+  switch (code) {
+    case "ADMIN_ONLY":
+      return "Only your company's administrator can manage the subscription.";
+    case "NO_BILLING_ACCOUNT":
+      return "No billing account was found for your company. Please contact support.";
+    case "BILLING_NOT_CONFIGURED":
+    case "PORTAL_FAILED":
+      return "The billing portal is temporarily unavailable. Please try again later.";
+    default:
+      return "The billing portal could not be opened. Please try again.";
+  }
+}
+
 type CompanyForm = { name: string; email: string; phone: string; address: string };
 
 function CompanyDetails({ canEdit }: { canEdit: boolean }) {
   const [form, setForm] = useState<CompanyForm | null>(null);
   const [orgId, setOrgId] = useState<string | null>(null);
   const [plan, setPlan] = useState<string>("");
+  const [planStatus, setPlanStatus] = useState<string>("");
   const [saving, setSaving] = useState(false);
+  const [openingPortal, setOpeningPortal] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
@@ -361,6 +384,7 @@ function CompanyDetails({ canEdit }: { canEdit: boolean }) {
         return;
       }
       setOrgId(data.id);
+      setPlanStatus(data.plan_status ?? "");
       setPlan(
         `${data.plan} · ${data.plan_status}` +
           (data.plan_status === "trial" && data.trial_ends_at
@@ -410,6 +434,32 @@ function CompanyDetails({ canEdit }: { canEdit: boolean }) {
     else toast.success("Company details saved");
   };
 
+  // A paying company (or one whose renewal is being retried) manages its card,
+  // invoices and cancellation in the Stripe Customer Portal.
+  const canManageBilling = canEdit && hasManageableSubscription(planStatus);
+
+  const openPortal = async () => {
+    setOpeningPortal(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<{ url?: string; error?: string }>(
+        "create-portal-session",
+        { body: {} },
+      );
+      if (error || !data?.url) {
+        let code = data?.error;
+        const context = (error as { context?: Response } | null)?.context;
+        if (!code && context && typeof context.json === "function") {
+          code = await context.json().then((b: { error?: string }) => b.error).catch(() => undefined);
+        }
+        toast.error(portalErrorMessage(code));
+        return;
+      }
+      window.location.href = data.url;
+    } finally {
+      setOpeningPortal(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -433,15 +483,28 @@ function CompanyDetails({ canEdit }: { canEdit: boolean }) {
       <div className="flex items-center justify-between gap-4">
         <p className="text-xs text-muted-foreground">
           <span className="capitalize">Plan: {plan}</span>
-          {canEdit && <> · <Link href="/pricing" className="text-primary hover:underline">View plans and subscribe</Link></>}
+          {canEdit && !canManageBilling && <> · <Link href="/pricing" className="text-primary hover:underline">View plans and subscribe</Link></>}
         </p>
-        {canEdit && (
-          <Button variant="outline" size="sm" onClick={save} disabled={saving}>
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            Save Company
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {canManageBilling && (
+            <Button variant="outline" size="sm" onClick={openPortal} disabled={openingPortal}>
+              {openingPortal ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CreditCard className="w-4 h-4 mr-2" />}
+              Manage subscription
+            </Button>
+          )}
+          {canEdit && (
+            <Button variant="outline" size="sm" onClick={save} disabled={saving}>
+              {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+              Save Company
+            </Button>
+          )}
+        </div>
       </div>
+      {canManageBilling && (
+        <p className="text-xs text-muted-foreground">
+          Update your card, download invoices or cancel your subscription in the secure Stripe billing portal.
+        </p>
+      )}
     </div>
   );
 }
