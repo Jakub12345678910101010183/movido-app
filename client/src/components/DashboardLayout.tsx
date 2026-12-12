@@ -17,24 +17,18 @@ import {
   Briefcase,
   Truck,
   Users,
-  Route,
   MessageSquare,
   Wrench,
   Camera,
-  AlertTriangle,
-  BarChart3,
   FileText,
   Settings,
   ChevronLeft,
   ChevronRight,
   LogOut,
-  Bell,
   Search,
-  Fuel,
   ShieldAlert,
-  ScanLine,
-  ClipboardList, ClipboardCheck,
-  Sparkles,
+  ClipboardCheck,
+  Zap,
   Menu,
   UserCog,
 } from "lucide-react";
@@ -48,22 +42,18 @@ function initials(text: string): string {
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
+// Routes, WTD Hours, Fuel, Doc Scanner, Alerts and Analytics are hidden from
+// the sidebar until they are backed by real data. Their routes still exist.
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
   { icon: Briefcase, label: "Jobs", path: "/jobs" },
   { icon: Truck, label: "Fleet", path: "/fleet" },
   { icon: Users, label: "Drivers", path: "/drivers" },
-  { icon: Route, label: "Routes", path: "/routes" },
   { icon: MessageSquare, label: "Messenger", path: "/messenger" },
   { icon: Wrench, label: "Maintenance", path: "/maintenance" },
   { icon: ClipboardCheck, label: "Vehicle checks", path: "/vehicle-checks" },
   { icon: Camera, label: "POD", path: "/pod" },
-  { icon: ClipboardList, label: "WTD Hours", path: "/wtd" },
   { icon: ShieldAlert, label: "Incidents", path: "/incidents" },
-  { icon: Fuel, label: "Fuel", path: "/fuel-reports" },
-  { icon: ScanLine, label: "Doc Scanner", path: "/document-scanner" },
-  { icon: AlertTriangle, label: "Alerts", path: "/alerts" },
-  { icon: BarChart3, label: "Analytics", path: "/analytics" },
   { icon: FileText, label: "Reports", path: "/reports" },
   { icon: UserCog, label: "Team", path: "/team" },
   { icon: Settings, label: "Settings", path: "/settings" },
@@ -76,8 +66,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => setMobileOpen(false), [location]);
   const { profile, signOut } = useAuthContext();
-  // No fabricated counters: badges only render when a real count is wired in.
-  const alertCount = 0;
   const [aiOpen, setAiOpen] = useState(false);
   const [routePlannerOpen, setRoutePlannerOpen] = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState(0);
@@ -162,11 +150,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   {!collapsed && (
                     <span className="text-sm font-medium">{item.label}</span>
                   )}
-                  {!collapsed && item.label === "Alerts" && alertCount > 0 && (
-                    <span className="ml-auto text-xs px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-500 border border-red-500/30">
-                      {alertCount}
-                    </span>
-                  )}
                 </div>
               </Link>
             );
@@ -177,9 +160,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
                   <TooltipContent side="right" className="font-medium">
                     {item.label}
-                    {item.label === "Alerts" && alertCount > 0 && (
-                      <span className="ml-2 text-red-500">({alertCount})</span>
-                    )}
                   </TooltipContent>
                 </Tooltip>
               );
@@ -248,9 +228,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               {currentTime}
             </span>
 
-            {/* ── AI PLANER BUTTON ── */}
+            {/* Quick actions button (rule based, not AI) */}
             <button
               onClick={() => setAiOpen(true)}
+              aria-label="Quick actions"
               style={{
                 position: "relative",
                 display: "flex",
@@ -290,8 +271,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 el.style.animation = pulse ? "ai-btn-glow 2.4s ease-in-out infinite" : "none";
               }}
             >
-              <Sparkles className="w-3.5 h-3.5 text-white" style={{ flexShrink: 0 }} />
-              <span className="hidden sm:inline">Assistant</span>
+              <Zap className="w-3.5 h-3.5 text-white" style={{ flexShrink: 0 }} />
+              <span className="hidden sm:inline">Quick actions</span>
               {aiSuggestions > 0 && (
                 <span
                   style={{
@@ -313,16 +294,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 </span>
               )}
             </button>
-
-            {/* Bell */}
-            <Button variant="ghost" size="icon" className="relative" aria-label={alertCount > 0 ? `Alerts (${alertCount})` : "Alerts"} onClick={() => navigate("/alerts")}>
-              <Bell className="w-4 h-4" />
-              {alertCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-red-500 text-[10px] font-bold flex items-center justify-center">
-                  {alertCount}
-                </span>
-              )}
-            </Button>
           </div>
         </header>
 
@@ -332,7 +303,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <main className="flex-1 overflow-auto">{children}</main>
       </div>
 
-      {/* AI Dispatcher Panel */}
+      {/* Quick actions panel */}
       <AIDispatcher
         open={aiOpen}
         onClose={() => {

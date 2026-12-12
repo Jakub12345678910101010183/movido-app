@@ -1,14 +1,15 @@
 /**
- * AI Dispatcher Assistant — Smart command panel
+ * Quick actions panel: rule based (keyword matching) dispatch commands.
+ * This is not an AI model; user facing copy calls it "Quick actions".
  * Features:
  * - Natural language job dispatch ("Assign JOB-2026-001 to John")
  * - Delay detection & alerts
- * - Smart driver recommendations (nearest, available, rating)
+ * - Driver suggestions (available, fewest manually entered hours today)
  * - Auto-arrive suggestions based on geofencing
  * - Fleet status summary
- * - Quick actions from AI suggestions
+ * - Quick actions from suggestions
  *
- * Uses Supabase data to make intelligent recommendations
+ * Uses Supabase data with simple keyword rules
  */
 
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -18,7 +19,6 @@ import {
   Send,
   Loader2,
   X,
-  Sparkles,
   Truck,
   Route,
   AlertTriangle,
@@ -116,8 +116,8 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
 
     items.push({
       icon: <Route className="w-3.5 h-3.5" />,
-      text: "Optimise today's routes",
-      badge: "Save ~40 min",
+      text: "Show fleet status",
+      badge: "Overview",
       command: "Fleet status",
     });
 
@@ -146,7 +146,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
   })();
 
   // ============================================================
-  // AI Processing Logic
+  // Command matching logic (keyword rules)
   // ============================================================
 
   const processCommand = useCallback(
@@ -236,7 +236,6 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           .map((d) => ({
             driver: d,
             score:
-              (d.rating || 3) * 2 +
               (10 - (d.hours_today || 0)) +
               (d.status === "available" ? 2 : 0),
           }))
@@ -246,7 +245,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
         const recommendations = scored
           .map(
             (s, i) =>
-              `${i + 1}. **${s.driver.name}** — Rating: ${s.driver.rating || "N/A"} ★, Hours today: ${s.driver.hours_today || 0}h, Status: ${s.driver.status}, Score: ${s.score.toFixed(1)}`
+              `${i + 1}. **${s.driver.name}** — Hours today (manual entry): ${s.driver.hours_today || 0}h, Status: ${s.driver.status}, Score: ${s.score.toFixed(1)}`
           )
           .join("\n");
 
@@ -398,9 +397,6 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
         const maint = vehicles.filter(
           (v) => v.status === "maintenance"
         ).length;
-        const lowFuel = vehicles.filter(
-          (v) => (v.fuel_level || 0) < 20
-        ).length;
         const onDuty = drivers.filter((d) => d.status === "on_duty").length;
         const available = drivers.filter(
           (d) => d.status === "available"
@@ -410,7 +406,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           id: `ai-${Date.now()}`,
           role: "assistant",
           timestamp: now,
-          content: `📊 **Fleet Status Summary**\n\n**Vehicles** (${vehicles.length} total)\n• Active: ${active}\n• Idle: ${idle}\n• In Maintenance: ${maint}\n• Low Fuel (<20%): ${lowFuel}\n\n**Drivers** (${drivers.length} total)\n• On Duty: ${onDuty}\n• Available: ${available}\n• Off Duty: ${drivers.length - onDuty - available}\n\n**Jobs**\n• Pending: ${jobs.filter((j) => j.status === "pending").length}\n• In Progress: ${jobs.filter((j) => j.status === "in_progress").length}\n• Completed Today: ${jobs.filter((j) => j.status === "completed").length}`,
+          content: `📊 **Fleet Status Summary**\n\n**Vehicles** (${vehicles.length} total)\n• Active: ${active}\n• Idle: ${idle}\n• In Maintenance: ${maint}\n\n**Drivers** (${drivers.length} total)\n• On Duty: ${onDuty}\n• Available: ${available}\n• Off Duty: ${drivers.length - onDuty - available}\n\n**Jobs**\n• Pending: ${jobs.filter((j) => j.status === "pending").length}\n• In Progress: ${jobs.filter((j) => j.status === "in_progress").length}\n• Completed Today: ${jobs.filter((j) => j.status === "completed").length}`,
         };
       }
 
@@ -420,7 +416,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           id: `ai-${Date.now()}`,
           role: "assistant",
           timestamp: now,
-          content: `**Available Commands:**\n\n• "Show unassigned jobs" — List pending jobs without drivers\n• "Recommend driver for JOB-2026-001" — AI driver scoring\n• "Assign JOB-2026-001 to John" — Direct assignment\n• "Any delays?" — Check overdue deliveries\n• "Fleet status" — Full overview\n• "How many drivers available?" — Quick count`,
+          content: `**Available Commands:**\n\n• "Show unassigned jobs" — List pending jobs without drivers\n• "Recommend driver for JOB-2026-001" — Driver suggestions\n• "Assign JOB-2026-001 to John" — Direct assignment\n• "Any delays?" — Check overdue deliveries\n• "Fleet status" — Full overview\n• "How many drivers available?" — Quick count`,
         };
       }
 
@@ -448,7 +444,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
   );
 
   // ============================================================
-  // Execute AI Action
+  // Execute action
   // ============================================================
 
   const executeAction = useCallback(
@@ -605,7 +601,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                 flexShrink: 0,
               }}
             >
-              <Sparkles className="w-4 h-4 text-white" />
+              <Zap className="w-4 h-4 text-white" />
             </div>
             {/* Title */}
             <div>
@@ -617,7 +613,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                   letterSpacing: "-0.2px",
                 }}
               >
-                Dispatch Assistant
+                Quick actions
               </div>
               <div
                 style={{
@@ -640,7 +636,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                 <span
                   style={{ fontSize: "11.5px", color: "rgba(255,255,255,0.38)" }}
                 >
-                  Online · Dispatch Assistant
+                  Rule based dispatch commands
                 </span>
               </div>
             </div>
@@ -881,7 +877,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                     flexShrink: 0,
                   }}
                 >
-                  <Sparkles className="w-3 h-3 text-white" />
+                  <Zap className="w-3 h-3 text-white" />
                 </div>
               )}
               <div
@@ -991,7 +987,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                   flexShrink: 0,
                 }}
               >
-                <Sparkles className="w-3 h-3 text-white" />
+                <Zap className="w-3 h-3 text-white" />
               </div>
               <div
                 style={{
