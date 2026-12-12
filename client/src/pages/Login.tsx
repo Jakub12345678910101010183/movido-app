@@ -126,13 +126,13 @@ export default function Login() {
           </div>
 
           <h1 className="text-4xl font-bold leading-tight">
-            Dispatch Center for{" "}
+            Dispatch Centre for{" "}
             <span className="text-primary">Modern Logistics</span>
           </h1>
 
           <p className="text-muted-foreground text-lg leading-relaxed">
             Plan jobs, dispatch drivers, follow them live on the map and
-            collect proof of delivery — for your office and your drivers'
+            collect proof of delivery, for your office and your drivers'
             phones.
           </p>
 
@@ -180,7 +180,7 @@ export default function Login() {
             </h2>
             <p className="text-sm text-muted-foreground">
               {mode === "login"
-                ? "Enter your credentials to access the Dispatch Center"
+                ? "Enter your credentials to access the Dispatch Centre"
                 : mode === "forgot"
                 ? "Enter the email address for your account and we will send a link to set a new password"
                 : "Set up your Movido account"}

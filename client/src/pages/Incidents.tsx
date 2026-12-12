@@ -119,16 +119,16 @@ export default function Incidents() {
 
   return (
     <DashboardLayout>
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <AlertTriangle className="w-6 h-6 text-red-500" />
               Incident Reports
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Real-time driver incident reports — accidents, near misses &amp; damage
+              Real time driver incident reports: accidents, near misses and damage
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -145,7 +145,7 @@ export default function Incidents() {
           onOpenChange={setShowLog}
           drivers={drivers.map((d) => ({ id: d.id, label: d.name }))}
           vehicles={vehicles.map((v) => ({ id: v.id, label: v.vehicle_id }))}
-          jobs={jobs.filter((j) => j.status !== "cancelled").slice(0, 100).map((j) => ({ id: j.id, label: `${j.reference} — ${j.customer}` }))}
+          jobs={jobs.filter((j) => j.status !== "cancelled").slice(0, 100).map((j) => ({ id: j.id, label: `${j.reference}, ${j.customer}` }))}
           onSaved={() => refetch()}
         />
 
@@ -223,14 +223,18 @@ export default function Incidents() {
             <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
             <h3 className="text-lg font-semibold mb-2">No incidents reported</h3>
             <p className="text-muted-foreground text-sm">
-              Driver incident reports will appear here in real-time from the Movido Driver App.
+              Driver incident reports will appear here in real time from the Movido driver screen.
             </p>
           </div>
         )}
 
+        {!isLoading && incidents.length > 0 && filtered.length === 0 && (
+          <div className="card-terminal p-8 text-center text-sm text-muted-foreground">No incidents match your search or filters.</div>
+        )}
+
         {/* Table */}
         {!isLoading && filtered.length > 0 && (
-          <div className="card-terminal overflow-hidden">
+          <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-muted/30">
@@ -361,7 +365,7 @@ export default function Incidents() {
                   return (
                     <>
                       <Icon className="w-5 h-5" />
-                      {cfg.label} — {new Date(selectedIncident.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}
+                      {cfg.label}, {new Date(selectedIncident.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}
                     </>
                   );
                 })()}

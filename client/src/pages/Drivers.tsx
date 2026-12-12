@@ -100,7 +100,7 @@ function getInviteMessage(code: string, driverName: string): string {
     case "INVITE_LINK_FAILED":
       return "The invitation link could not be prepared. Trying again may report that an invitation is already pending.";
     case "EMAIL_NOT_SENT":
-      return `The invitation for ${driverName} was created, but the email could not be sent. Trying again may report that an invitation is already pending — if it does, it has to expire or be revoked before a new one can be sent.`;
+      return `The invitation for ${driverName} was created, but the email could not be sent. Trying again may report that an invitation is already pending. If it does, it has to expire or be revoked before a new one can be sent.`;
     case "SERVER_ERROR":
       return "The invitation did not complete, and it is not certain whether one was created. Trying again may report that an invitation is already pending.";
     default:
@@ -315,7 +315,7 @@ export default function Drivers() {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div><Label>Status</Label><Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v as any })}><SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="available">Available</SelectItem><SelectItem value="on_duty">On Duty</SelectItem><SelectItem value="off_duty">Off Duty</SelectItem><SelectItem value="on_break">On Break</SelectItem></SelectContent></Select></div>
-        <div><Label>License Type</Label><Select value={formData.license_type} onValueChange={(v) => setFormData({ ...formData, license_type: v })}><SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Cat B (Car)">Cat B (Car)</SelectItem><SelectItem value="Cat C (Rigid)">Cat C (Rigid)</SelectItem><SelectItem value="Cat C+E (Artic)">Cat C+E (Artic)</SelectItem><SelectItem value="Cat D (Bus)">Cat D (Bus)</SelectItem></SelectContent></Select></div>
+        <div><Label>Licence Type</Label><Select value={formData.license_type} onValueChange={(v) => setFormData({ ...formData, license_type: v })}><SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Cat B (Car)">Cat B (Car)</SelectItem><SelectItem value="Cat C (Rigid)">Cat C (Rigid)</SelectItem><SelectItem value="Cat C+E (Artic)">Cat C+E (Artic)</SelectItem><SelectItem value="Cat D (Bus)">Cat D (Bus)</SelectItem></SelectContent></Select></div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div><Label>Hours Today (manual entry)</Label><Input className="mt-1.5 bg-muted/30" type="number" step="0.5" value={formData.hours_today} onChange={(e) => setFormData({ ...formData, hours_today: e.target.value })} /></div>
@@ -327,8 +327,8 @@ export default function Drivers() {
 
   return (
     <DashboardLayout>
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="p-4 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div><h1 className="text-2xl font-bold">Driver Management</h1><p className="text-sm text-muted-foreground mt-1">Manage your drivers and their assignments</p></div>
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => { setNotifyType("alert"); setNotifyMessage(""); setShowBroadcastModal(true); }}>
@@ -358,12 +358,12 @@ export default function Drivers() {
         )}
 
         {!isLoading && drivers.length > 0 && (
-          <div className="card-terminal overflow-hidden">
+          <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Driver</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">License</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Licence</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours Today (manual entry)</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours/Week (manual entry)</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record, not counted from jobs">Deliveries (manual entry)</th>
@@ -374,7 +374,7 @@ export default function Drivers() {
                   <tr key={driver.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
                     <td className="p-4"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center"><User className="w-5 h-5 text-primary" /></div><div><p className="font-medium">{driver.name}</p><div className="flex items-center gap-3 text-xs text-muted-foreground">{driver.email && <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{driver.email}</span>}{driver.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{driver.phone}</span>}</div></div></div></td>
                     <td className="p-4"><span className={`text-xs px-2 py-1 rounded-full border ${statusColors[driver.status] || ""}`}>{statusLabels[driver.status] || driver.status}</span></td>
-                    <td className="p-4"><span className="text-sm">{driver.license_type || "-"}</span></td>
+                    <td className="p-4"><span className="text-sm">{driver.license_type || "Not set"}</span></td>
                     <td className="p-4"><div className="flex items-center gap-1"><Clock className="w-3 h-3 text-muted-foreground" /><span className="font-mono">{driver.hours_today ?? 0}h</span></div></td>
                     <td className="p-4"><span className="font-mono">{driver.hours_week ?? 0}h</span></td>
                     <td className="p-4"><div className="flex items-center gap-1"><Award className="w-3 h-3 text-muted-foreground" /><span className="font-mono">{driver.total_deliveries ?? 0}</span></div></td>
@@ -415,6 +415,9 @@ export default function Drivers() {
                     </div></td>
                   </tr>
                 ))}
+                {filteredDrivers.length === 0 && (
+                  <tr><td colSpan={7} className="p-8 text-center text-sm text-muted-foreground">No drivers match your search or filters.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -450,7 +453,7 @@ export default function Drivers() {
               </p>
               <p className="text-xs text-muted-foreground">
                 The driver will receive a link to set up their account for the Movido
-                Driver app. The link is single-use and expires — if it no longer
+                Driver app. The link is single use and expires. If it no longer
                 works, send a new invitation.
               </p>
             </div>
@@ -514,7 +517,7 @@ export default function Drivers() {
                 <Label>Message</Label>
                 <Textarea
                   className="mt-1.5 bg-muted/30"
-                  placeholder="e.g., New job assigned — check your app. Gate code is 1234."
+                  placeholder="e.g., New job assigned, check your app. Gate code is 1234."
                   value={notifyMessage}
                   onChange={(e) => setNotifyMessage(e.target.value)}
                   rows={3}
@@ -523,7 +526,7 @@ export default function Drivers() {
               <div className="text-xs text-muted-foreground bg-muted/20 rounded p-2">
                 <strong>Preview:</strong>{" "}
                 <span className="text-foreground">{notificationTypes.find(t => t.value === notifyType)?.title}</span>
-                {" — "}{notifyMessage || "Your message here"}
+                {": "}{notifyMessage || "Your message here"}
               </div>
             </div>
             <DialogFooter>
@@ -574,7 +577,7 @@ export default function Drivers() {
                 <Label>Message</Label>
                 <Textarea
                   className="mt-1.5 bg-muted/30"
-                  placeholder="e.g., Weather alert — heavy fog on M1. Drive carefully."
+                  placeholder="e.g., Weather alert: heavy fog on the M1. Drive carefully."
                   value={notifyMessage}
                   onChange={(e) => setNotifyMessage(e.target.value)}
                   rows={3}

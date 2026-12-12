@@ -84,7 +84,7 @@ export default function AuthCallback() {
             <div>
               <h2 className="text-xl font-bold text-green-400">Email Confirmed!</h2>
               <p className="text-muted-foreground text-sm mt-2">
-                Welcome to Movido. Redirecting to your Dispatch Center…
+                Welcome to Movido. Redirecting to your Dispatch Centre…
               </p>
             </div>
           </>
@@ -102,7 +102,7 @@ export default function AuthCallback() {
                 <Button className="w-full">Back to Sign In</Button>
               </Link>
               <p className="text-xs text-muted-foreground">
-                If the link has expired, simply register again — confirmation links are valid for 24 hours.
+                If the link has expired, simply register again. Confirmation links are valid for 24 hours.
               </p>
             </div>
           </>

@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import {
   FileText, Download, Plus, Loader2, Check, Clock, Trash2,
   Truck, Users, Package, Wrench, RefreshCw,
-  ShieldAlert, Fuel, Shield,
+  ShieldAlert, Fuel,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useVehicles, useDrivers, useJobs, useMaintenance, useIncidents, useFuelLogs } from "@/hooks/useSupabaseData";
@@ -36,7 +36,8 @@ const reportTypes = [
   { value: "pod", label: "POD Status", icon: Check, desc: "Proof of delivery completion rates" },
   { value: "fuel_logs", label: "Fuel Logs", icon: Fuel, desc: "Driver fuel fill-ups with cost and litres" },
   { value: "incidents", label: "Incident Reports", icon: ShieldAlert, desc: "All incidents by type, status, driver" },
-  { value: "wtd", label: "WTD Summary (manual hours)", icon: Shield, desc: "Hours typed in by hand; not tachograph data or a compliance record" },
+  // The WTD summary (hand-typed hours) is hidden with the WTD page until it is
+  // backed by tachograph data; its CSV builder below is kept.
 ];
 
 const typeColors: Record<string, string> = {
@@ -78,10 +79,10 @@ export default function Reports() {
 
   const generateReport = useCallback(async () => {
     if (dataError) {
-      toast.error("Some data could not be loaded — refresh the page and try again.");
+      toast.error("Some data could not be loaded. Refresh the page and try again.");
       return;
     }
-    const name = reportName.trim() || `${reportTypes.find((t) => t.value === selectedType)?.label} — ${new Date().toLocaleDateString("en-GB")}`;
+    const name = reportName.trim() || `${reportTypes.find((t) => t.value === selectedType)?.label}, ${new Date().toLocaleDateString("en-GB")}`;
     setIsGenerating(true);
 
     let csvData = "";
@@ -102,7 +103,7 @@ export default function Reports() {
       case "drivers": {
         // Completed jobs are counted from the jobs table; hours are whatever
         // was typed in on the driver record (nothing measures them).
-        const headers = ["Name", "Email", "Phone", "License Type", "Status", "Hours Today (manual entry)", "Hours Week (manual entry)", "Completed Jobs"];
+        const headers = ["Name", "Email", "Phone", "Licence Type", "Status", "Hours Today (manual entry)", "Hours Week (manual entry)", "Completed Jobs"];
         const completed = completedByDriver(jobs);
         const data = drivers.map((d) => [
           d.name, d.email || "", d.phone || "", d.license_type || "",
@@ -244,8 +245,8 @@ export default function Reports() {
 
   return (
     <DashboardLayout>
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="p-4 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div><h1 className="text-2xl font-bold">Reports</h1><p className="text-sm text-muted-foreground mt-1">Download CSV reports of your jobs, fleet and drivers</p></div>
           <Button className="glow-cyan-sm" onClick={() => setShowGenerate(true)}><Plus className="w-4 h-4 mr-2" />Generate Report</Button>
         </div>
@@ -278,7 +279,7 @@ export default function Reports() {
         {reports.length === 0 ? (
           <div className="card-terminal p-12 text-center"><FileText className="w-12 h-12 mx-auto mb-4 text-muted-foreground" /><h3 className="text-lg font-semibold mb-2">No reports generated in this session</h3><p className="text-muted-foreground">"Generate Report" builds a CSV from your live data and downloads it. Reports are not stored on the server.</p></div>
         ) : (
-          <div className="card-terminal overflow-hidden">
+          <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Name</th>
@@ -297,7 +298,7 @@ export default function Reports() {
                     <td className="p-4">
                       <div className="flex items-center justify-end gap-2">
                         <Button variant="outline" size="sm" onClick={() => downloadReport(r)}><Download className="w-3 h-3 mr-1" />CSV</Button>
-                        <Button variant="outline" size="icon" className="text-red-500 hover:border-red-500/50" onClick={() => deleteReport(r.id)}><Trash2 className="w-3 h-3" /></Button>
+                        <Button variant="outline" size="icon" className="text-red-500 hover:border-red-500/50" aria-label={`Remove ${r.name}`} onClick={() => deleteReport(r.id)}><Trash2 className="w-3 h-3" /></Button>
                       </div>
                     </td>
                   </tr>

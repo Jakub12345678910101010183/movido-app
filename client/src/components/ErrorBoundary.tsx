@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { PROVIDER } from "@/lib/provider";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, ReactNode } from "react";
 
@@ -36,9 +37,9 @@ class ErrorBoundary extends Component<Props, State> {
               className="text-destructive mb-6 flex-shrink-0"
             />
 
-            <h2 className="text-xl mb-2">Something went wrong.</h2>
+            <h2 className="text-xl mb-2">Something went wrong</h2>
             <p className="text-sm text-muted-foreground mb-6 text-center">
-              Reload the page to try again. If it keeps happening, contact info@mariobuildsai.co.uk.
+              Reload the page to try again. If it keeps happening, contact {PROVIDER.email}.
             </p>
 
             {import.meta.env.DEV && (
@@ -58,7 +59,7 @@ class ErrorBoundary extends Component<Props, State> {
               )}
             >
               <RotateCcw size={16} />
-              Reload Page
+              Reload page
             </button>
           </div>
         </div>

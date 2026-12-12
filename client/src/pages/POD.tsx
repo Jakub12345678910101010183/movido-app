@@ -78,13 +78,13 @@ export default function POD() {
 
   return (
     <DashboardLayout>
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-bold">Proof of Delivery</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Photos, signatures and notes submitted by drivers; read-only here
+              Photos, signatures and notes submitted by drivers (read only here)
             </p>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function POD() {
 
         {/* Table */}
         {!isLoading && filtered.length > 0 && (
-          <div className="card-terminal overflow-hidden">
+          <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Reference</th>
@@ -192,7 +192,7 @@ export default function POD() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <FileCheck className="w-5 h-5 text-green-500" />
-                POD — {selectedJob?.reference}
+                POD for {selectedJob?.reference}
               </DialogTitle>
             </DialogHeader>
 

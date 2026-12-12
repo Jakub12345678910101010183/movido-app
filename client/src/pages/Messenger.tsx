@@ -255,7 +255,7 @@ export default function Messenger() {
                   <div className="text-center py-12 text-muted-foreground">
                     <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p className="text-sm">Broadcast message to all drivers</p>
-                    <p className="text-xs mt-1">Type your message below — it will be sent to all active drivers</p>
+                    <p className="text-xs mt-1">Type your message below and it will be sent to all active drivers</p>
                   </div>
                 ) : conversation.length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground">

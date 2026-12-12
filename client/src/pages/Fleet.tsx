@@ -163,9 +163,9 @@ export default function Fleet() {
 
   return (
     <DashboardLayout>
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div><h1 className="text-2xl font-bold">Fleet Management</h1><p className="text-sm text-muted-foreground mt-1">Monitor and manage your vehicle fleet</p></div>
           <Button className="glow-cyan-sm" onClick={() => { setFormData(defaultFormData); setShowAddModal(true); }}><Plus className="w-4 h-4 mr-2" />Add Vehicle</Button>
         </div>
@@ -194,6 +194,10 @@ export default function Fleet() {
           <div className="card-terminal p-12 text-center"><Gauge className="w-12 h-12 mx-auto mb-4 text-muted-foreground" /><h3 className="text-lg font-semibold mb-2">No vehicles yet</h3><p className="text-muted-foreground mb-4">Add your first vehicle to start managing your fleet</p><Button onClick={() => setShowAddModal(true)}><Plus className="w-4 h-4 mr-2" />Add Vehicle</Button></div>
         )}
 
+        {!isLoading && vehicles.length > 0 && filteredVehicles.length === 0 && (
+          <div className="card-terminal p-8 text-center text-sm text-muted-foreground">No vehicles match your search or filters.</div>
+        )}
+
         {/* Vehicle Cards */}
         {!isLoading && vehicles.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -205,13 +209,13 @@ export default function Fleet() {
                 </div>
                 {vehicle.current_location && <div className="flex items-center gap-2 mb-4 text-sm"><MapPin className="w-4 h-4 text-muted-foreground" /><span className="text-muted-foreground truncate">{vehicle.current_location}</span></div>}
                 <div className="grid grid-cols-3 gap-2 mb-4">
-                  <div className="bg-muted/30 rounded p-2 text-center"><ArrowUpRight className="w-3 h-3 mx-auto mb-1 text-muted-foreground" /><p className="text-xs text-muted-foreground">Height</p><p className="font-mono font-bold text-sm">{vehicle.height || "-"}m</p></div>
-                  <div className="bg-muted/30 rounded p-2 text-center"><Ruler className="w-3 h-3 mx-auto mb-1 text-muted-foreground" /><p className="text-xs text-muted-foreground">Width</p><p className="font-mono font-bold text-sm">{vehicle.width || "-"}m</p></div>
-                  <div className="bg-muted/30 rounded p-2 text-center"><Weight className="w-3 h-3 mx-auto mb-1 text-muted-foreground" /><p className="text-xs text-muted-foreground">Weight</p><p className="font-mono font-bold text-sm">{vehicle.weight || "-"}t</p></div>
+                  <div className="bg-muted/30 rounded p-2 text-center"><ArrowUpRight className="w-3 h-3 mx-auto mb-1 text-muted-foreground" /><p className="text-xs text-muted-foreground">Height</p><p className="font-mono font-bold text-sm">{vehicle.height ? `${vehicle.height}m` : "Not set"}</p></div>
+                  <div className="bg-muted/30 rounded p-2 text-center"><Ruler className="w-3 h-3 mx-auto mb-1 text-muted-foreground" /><p className="text-xs text-muted-foreground">Width</p><p className="font-mono font-bold text-sm">{vehicle.width ? `${vehicle.width}m` : "Not set"}</p></div>
+                  <div className="bg-muted/30 rounded p-2 text-center"><Weight className="w-3 h-3 mx-auto mb-1 text-muted-foreground" /><p className="text-xs text-muted-foreground">Weight</p><p className="font-mono font-bold text-sm">{vehicle.weight ? `${vehicle.weight}t` : "Not set"}</p></div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-                  <div className="flex items-center gap-1"><Gauge className="w-3 h-3" /><span title="Typed in by hand on the vehicle record, not measured">{vehicle.mileage != null ? `${(vehicle.mileage / 1000).toFixed(0)}k mi (manual entry)` : "—"}</span></div>
-                  {vehicle.next_service_date && <div className="flex items-center gap-1"><Calendar className="w-3 h-3" /><span>{new Date(vehicle.next_service_date).toLocaleDateString()}</span></div>}
+                  {vehicle.mileage ? <div className="flex items-center gap-1"><Gauge className="w-3 h-3" /><span title="Typed in by hand on the vehicle record, not measured">{`${(vehicle.mileage / 1000).toFixed(0)}k mi (manual entry)`}</span></div> : <span />}
+                  {vehicle.next_service_date && <div className="flex items-center gap-1"><Calendar className="w-3 h-3" /><span>{new Date(vehicle.next_service_date).toLocaleDateString("en-GB")}</span></div>}
                 </div>
                 <div className="flex items-center gap-2 pt-3 border-t border-border">
                   <Button variant="outline" size="sm" className="flex-1" onClick={() => openEditModal(vehicle)}><Edit className="w-3 h-3 mr-1" />Edit</Button>

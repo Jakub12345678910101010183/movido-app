@@ -61,9 +61,8 @@ const plans = [
       "Everything in Starter, plus:",
       "Route planner with TomTom truck routing and live traffic",
       "Automatic arrival and departure records",
-      "Analytics, reports and CSV export",
+      "Reports and CSV export",
       "Incidents, fuel logs and maintenance",
-      "Document scanner",
       "Priority email support",
     ],
   },
@@ -107,7 +106,7 @@ const faqs = [
   },
   {
     question: "Do you support UK-specific requirements?",
-    answer: "MOViDO uses miles and UK time, calculates truck routes with TomTom using your vehicle's height and weight, marks UK Clean Air Zones, and records working-time hours per driver. It is not a tachograph and does not replace your legal records."
+    answer: "MOViDO uses miles and UK time, calculates truck routes with TomTom using your vehicle's height and weight, marks UK Clean Air Zones, and lets you note driving hours per driver by hand. It is not a tachograph and does not replace your legal records."
   },
 ];
 
@@ -132,7 +131,7 @@ export default function Pricing() {
 
     const priceId = isAnnual ? plan.stripePriceAnnual : plan.stripePriceMonthly;
     if (!priceId) {
-      toast.error("Online checkout is not available for this plan yet — please contact sales.");
+      toast.error("Online checkout is not available for this plan yet. Please contact sales.");
       return;
     }
 
@@ -157,7 +156,7 @@ export default function Pricing() {
             : code === "ALREADY_SUBSCRIBED"
             ? "Your company already has a subscription. Manage it under Settings > Manage subscription."
             : code === "BILLING_NOT_CONFIGURED" || code === "BILLING_UNAVAILABLE" || code === "PRICE_UNAVAILABLE" || code === "PRICE_INACTIVE"
-              ? "Online checkout is temporarily unavailable — please contact sales."
+              ? "Online checkout is temporarily unavailable. Please contact sales."
               : "Checkout could not be started. Please try again.",
         );
         return;

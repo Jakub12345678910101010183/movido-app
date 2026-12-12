@@ -199,12 +199,12 @@ function LocationBanner({ sharing }: { sharing: ReturnType<typeof useLocationSha
   const { state, lastSent, start, stop } = sharing;
   const on = state === "active" || state === "starting" || state === "error";
   const text: Record<ShareState, string> = {
-    off: "Location sharing is off — dispatch cannot see where you are.",
+    off: "Location sharing is off, so dispatch cannot see where you are.",
     starting: "Waiting for a GPS fix…",
     active: `Sharing live location${lastSent ? ` · sent ${lastSent.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}`,
     denied: "Location permission was denied. Allow location for this site in your browser settings.",
     unsupported: "This browser cannot share location.",
-    error: "Could not send your location — retrying with the next GPS fix.",
+    error: "Could not send your location. Retrying with the next GPS fix.",
   };
   return (
     <div className={`rounded-xl border p-3 flex items-center gap-3 ${state === "active" ? "border-green-500/40 bg-green-500/5" : "border-border bg-card"}`}>
@@ -339,7 +339,7 @@ export default function DriverWorkspace() {
               <h2 className="text-sm font-medium text-muted-foreground">Assigned to you ({active.length})</h2>
               {active.length === 0 && (
                 <p className="rounded-xl border border-border p-6 text-center text-sm text-muted-foreground">
-                  No active jobs. Pull to refresh when dispatch assigns you work.
+                  No active jobs. Tap the refresh button at the top when dispatch assigns you work.
                 </p>
               )}
               {active.map((job) => (
@@ -512,7 +512,7 @@ function JobDetail({ job, onChanged, onPatch, onStarted }: {
       <ol className="rounded-xl border border-border bg-card divide-y divide-border">
         <li className="p-4 flex gap-3">
           <Circle className="w-5 h-5 text-green-500 shrink-0" />
-          <div><p className="text-xs text-muted-foreground">Pickup</p><p className="text-sm">{job.pickup_address ?? "—"}</p></div>
+          <div><p className="text-xs text-muted-foreground">Pickup</p><p className="text-sm">{job.pickup_address ?? "No pickup address"}</p></div>
         </li>
         {stops.map((stop, i) => (
           <li key={i} className="p-4 space-y-2">
@@ -544,7 +544,7 @@ function JobDetail({ job, onChanged, onPatch, onStarted }: {
         ))}
         <li className="p-4 flex gap-3">
           <MapPin className="w-5 h-5 text-amber-500 shrink-0" />
-          <div><p className="text-xs text-muted-foreground">Final delivery</p><p className="text-sm">{job.delivery_address ?? "—"}</p></div>
+          <div><p className="text-xs text-muted-foreground">Final delivery</p><p className="text-sm">{job.delivery_address ?? "No delivery address"}</p></div>
         </li>
       </ol>
 
@@ -654,7 +654,7 @@ function DriverMessages({ userId }: { userId: string | undefined }) {
       await send({ recipient_id: "dispatch", content: text.trim(), channel: "driver" });
       setText("");
     } catch {
-      toast.error("Message not sent — check your connection and try again");
+      toast.error("Message not sent. Check your connection and try again");
     } finally {
       setSending(false);
     }

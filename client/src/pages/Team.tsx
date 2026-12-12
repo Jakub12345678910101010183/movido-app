@@ -163,7 +163,7 @@ export default function Team() {
                       {isAdmin && (
                         <td className="p-3">
                           {locked ? (
-                            <p className="text-right text-xs text-muted-foreground">—</p>
+                            <p className="text-right text-xs text-muted-foreground">No actions</p>
                           ) : (
                             <div className="flex items-center justify-end gap-2">
                               {m.role !== "driver" && m.role !== "disabled" && (

@@ -118,6 +118,8 @@ export function RequireAuth({
     return <Redirect to="/driver" />;
   }
   if (!role || !allow.includes(role)) {
+    // An admin or dispatcher on a driver only route (/driver) gets a pointer
+    // back to the dispatch centre; NoDispatchAccess handles that by role.
     return <NoDispatchAccess role={role} />;
   }
 

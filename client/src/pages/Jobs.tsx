@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Filter, Edit, Trash2, ArrowUpDown, Download, RefreshCw, Loader2, Package, MapPin, Clock, Link2, Phone, StickyNote, ListOrdered, Eye, X } from "lucide-react";
+import { Plus, Search, Filter, Edit, Trash2, Download, RefreshCw, Loader2, Package, MapPin, Clock, Link2, Phone, StickyNote, ListOrdered, Eye, X } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useJobs, useVehicles, useDrivers } from "@/hooks/useSupabaseData";
@@ -149,7 +149,7 @@ export default function Jobs() {
     const unlocated = [pickup && !pickupPos, delivery && !deliveryPos, ...stopPos.map((p) => !p)]
       .filter(Boolean).length;
     if (unlocated > 0) {
-      toast.warning(`${unlocated} address${unlocated === 1 ? "" : "es"} could not be located — no arrival alerts for ${unlocated === 1 ? "it" : "them"}.`);
+      toast.warning(`${unlocated} address${unlocated === 1 ? "" : "es"} could not be located, so there will be no arrival alerts for ${unlocated === 1 ? "it" : "them"}.`);
     }
     // Started stops are sent back exactly as stored: the server compares them
     // whole, including the driver's arrival evidence (arrived_at etc.), which
@@ -352,7 +352,7 @@ export default function Jobs() {
       <div><Label>Pickup Address</Label><Input className="mt-1.5 bg-muted/30" placeholder="e.g., London Distribution Centre" value={formData.pickup_address} onChange={(e) => setFormData({ ...formData, pickup_address: e.target.value })} /></div>
       <div><Label>Delivery Address</Label><Input className="mt-1.5 bg-muted/30" placeholder="e.g., Birmingham Hub" value={formData.delivery_address} onChange={(e) => setFormData({ ...formData, delivery_address: e.target.value })} /></div>
       <div className="grid grid-cols-2 gap-4">
-        <div><Label>Assign Vehicle</Label><Select value={formData.vehicle_id} disabled={isInProgress} onValueChange={(v) => setFormData({ ...formData, vehicle_id: v })}><SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue placeholder="Select vehicle" /></SelectTrigger><SelectContent><SelectItem value={NONE}>None</SelectItem>{vehicles.map(v => <SelectItem key={v.id} value={v.id.toString()}>{v.vehicle_id} — {v.make} {v.model}</SelectItem>)}</SelectContent></Select></div>
+        <div><Label>Assign Vehicle</Label><Select value={formData.vehicle_id} disabled={isInProgress} onValueChange={(v) => setFormData({ ...formData, vehicle_id: v })}><SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue placeholder="Select vehicle" /></SelectTrigger><SelectContent><SelectItem value={NONE}>None</SelectItem>{vehicles.map(v => <SelectItem key={v.id} value={v.id.toString()}>{v.vehicle_id}{v.make || v.model ? `, ${[v.make, v.model].filter(Boolean).join(" ")}` : ""}</SelectItem>)}</SelectContent></Select></div>
         <div><Label>Assign Driver</Label><Select value={formData.driver_id} disabled={isInProgress} onValueChange={(v) => setFormData({ ...formData, driver_id: v })}><SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue placeholder="Select driver" /></SelectTrigger><SelectContent><SelectItem value={NONE}>None</SelectItem>{drivers.map(d => <SelectItem key={d.id} value={d.id.toString()}>{d.name}</SelectItem>)}</SelectContent></Select></div>
       </div>
       <div className="grid grid-cols-2 gap-4">
@@ -382,8 +382,8 @@ export default function Jobs() {
 
   return (
     <DashboardLayout>
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="p-4 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div><h1 className="text-2xl font-bold">Job Management</h1><p className="text-sm text-muted-foreground mt-1">Manage and track all delivery jobs</p></div>
           <Button className="glow-cyan-sm" onClick={openAdd}><Plus className="w-4 h-4 mr-2" />Add New Job</Button>
         </div>
@@ -410,10 +410,10 @@ export default function Jobs() {
         )}
 
         {!isLoading && jobs.length > 0 && (
-          <div className="card-terminal overflow-hidden">
+          <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider"><div className="flex items-center gap-1">Reference <ArrowUpDown className="w-3 h-3" /></div></th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Reference</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Customer</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Priority</th>
@@ -429,12 +429,15 @@ export default function Jobs() {
                     <td className="p-4"><span className="text-sm">{job.customer}</span></td>
                     <td className="p-4 whitespace-nowrap"><span className={`text-xs px-2 py-1 rounded-full border ${statusColors[job.status] || ""}`}>{statusLabels[job.status] || job.status}</span></td>
                     <td className="p-4 whitespace-nowrap"><span className={`text-xs px-2 py-1 rounded-full border ${priorityColors[job.priority] || ""}`}>{priorityLabels[job.priority] || job.priority}</span></td>
-                    <td className="p-4"><div className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="w-3 h-3" /><span className="truncate max-w-[150px]">{job.pickup_address || "-"}</span></div></td>
-                    <td className="p-4"><div className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="w-3 h-3" /><span className="truncate max-w-[150px]">{job.delivery_address || "-"}</span></div></td>
-                    <td className="p-4"><div className="flex items-center gap-1 text-sm"><Clock className="w-3 h-3 text-muted-foreground" /><span className="font-mono">{job.eta ? new Date(job.eta).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "TBD"}</span></div></td>
+                    <td className="p-4"><div className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="w-3 h-3" /><span className="truncate max-w-[150px]">{job.pickup_address || "Not set"}</span></div></td>
+                    <td className="p-4"><div className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="w-3 h-3" /><span className="truncate max-w-[150px]">{job.delivery_address || "Not set"}</span></div></td>
+                    <td className="p-4"><div className="flex items-center gap-1 text-sm"><Clock className="w-3 h-3 text-muted-foreground" /><span className="font-mono whitespace-nowrap">{job.eta ? new Date(job.eta).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "Not set"}</span></div></td>
                     <td className="p-4"><div className="flex items-center justify-end gap-2 whitespace-nowrap"><Button variant="outline" size="icon" aria-label="View details" title="View details" onClick={() => openDetail(job)}><Eye className="w-3 h-3" /></Button>{job.tracking_token && <Button variant="outline" size="icon" aria-label="Copy tracking link" title="Copy tracking link" onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/track/${job.tracking_token}`); toast.success("Tracking link copied!"); }}><Link2 className="w-3 h-3" /></Button>}{job.status !== "completed" && job.status !== "cancelled" && <Button variant="outline" size="sm" onClick={() => openEdit(job)}><Edit className="w-3 h-3 mr-1" />Edit</Button>}{job.status !== "completed" && job.status !== "cancelled" && <Button variant="outline" size="icon" className="text-red-500 hover:text-red-400 hover:border-red-500/50" aria-label={`Delete ${job.reference}`} onClick={() => { setSelectedJobId(job.id); setShowDeleteModal(true); }}><Trash2 className="w-4 h-4" /></Button>}</div></td>
                   </tr>
                 ))}
+                {filteredJobs.length === 0 && (
+                  <tr><td colSpan={8} className="p-8 text-center text-sm text-muted-foreground">No jobs match your search or filters.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -450,7 +453,7 @@ export default function Jobs() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-primary" />
-                {selectedJob?.reference} — {selectedJob?.customer}
+                {selectedJob?.reference}: {selectedJob?.customer}
               </DialogTitle>
             </DialogHeader>
             {selectedJob && (
@@ -500,16 +503,16 @@ export default function Jobs() {
                 {selectedJob.driver_notes && (
                   <div className="bg-muted/20 rounded-lg p-3"><div className="flex items-center gap-1.5 mb-1"><StickyNote className="w-3 h-3 text-amber-400" /><p className="text-xs text-muted-foreground">Driver Notes (from dispatcher)</p></div><p className="text-xs">{selectedJob.driver_notes}</p></div>
                 )}
-                {selectedJob.pod_status !== "pending" && (
+                {selectedJob.pod_status && selectedJob.pod_status !== "pending" && (
                   <div className="bg-muted/20 rounded-lg p-3"><p className="text-xs text-muted-foreground mb-1">POD Status</p><span className={`text-xs px-2 py-1 rounded-full border ${selectedJob.pod_status === "signed" ? "bg-green-500/20 text-green-400 border-green-500/30" : "bg-blue-500/20 text-blue-400 border-blue-500/30"}`}>{selectedJob.pod_status}</span>{selectedJob.pod_notes && <p className="text-xs text-muted-foreground mt-2">{selectedJob.pod_notes}</p>}</div>
                 )}
                 {selectedJob.eta && (
-                  <div className="flex items-center gap-2 bg-muted/20 rounded-lg p-3"><Clock className="w-3.5 h-3.5 text-cyan" /><span className="font-mono text-cyan">ETA: {new Date(selectedJob.eta).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>
+                  <div className="flex items-center gap-2 bg-muted/20 rounded-lg p-3"><Clock className="w-3.5 h-3.5 text-cyan" /><span className="font-mono text-cyan">ETA: {new Date(selectedJob.eta).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
                 )}
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => { setShowDetailModal(false); if (selectedJob) openEdit(selectedJob); }}>Edit Job</Button>
+              {selectedJob && selectedJob.status !== "completed" && selectedJob.status !== "cancelled" && <Button variant="outline" onClick={() => { setShowDetailModal(false); openEdit(selectedJob); }}>Edit Job</Button>}
               <Button onClick={() => setShowDetailModal(false)}>Close</Button>
             </DialogFooter>
           </DialogContent>
