@@ -12,8 +12,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Truck, MapPin, Navigation, CheckCircle2, Circle, Loader2, Camera, PenLine,
-  RefreshCw, LogOut, ArrowLeft, Phone, StickyNote, Flag, LocateFixed, LocateOff, MessageSquare, Send,
+  Truck, MapPin, Navigation, CheckCircle2, Circle, Loader2, Camera,
+  RefreshCw, LogOut, ArrowLeft, Phone, StickyNote, Flag, LocateFixed, LocateOff, MessageSquare, Send, ClipboardCheck, ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,11 +21,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { completeDelivery, markStop as markDriverStop, nextStopIndex, startJob as startDriverJob, type Fix, type RpcClient } from "@/lib/driverJobActions";
 import { useAuthContext } from "@/contexts/AuthContext";
 import type { Job } from "@/lib/database.types";
 import { useMessages } from "@/hooks/useSupabaseData";
 import { LogIncidentDialog, LogFuelDialog } from "@/components/RecordForms";
+import { SignaturePad, type SignaturePadHandle } from "@/components/SignaturePad";
+import { DriverTruckCheck } from "@/components/DriverTruckCheck";
 
 type StopStatus = "pending" | "arrived" | "completed";
 type Stop = { label: string; address: string; status: StopStatus };
@@ -230,6 +233,17 @@ export default function DriverWorkspace() {
   const [me, setMe] = useState<{ id: number; vehicle_id: number | null } | null>(null);
   const [showIncident, setShowIncident] = useState(false);
   const [showFuel, setShowFuel] = useState(false);
+  const [showCheck, setShowCheck] = useState(false);
+  const [lastCheck, setLastCheck] = useState<{ checked_at: string; critical_defect: boolean; rectified_at: string | null } | null>(null);
+
+  const loadLastCheck = useCallback(() => {
+    // RLS returns only this driver's own checks.
+    void (supabase as unknown as SupabaseClient).from("vehicle_checks").select("checked_at, critical_defect, rectified_at")
+      .order("checked_at", { ascending: false }).limit(1).maybeSingle()
+      .then(({ data }) => setLastCheck((data as typeof lastCheck) ?? null));
+  }, []);
+  useEffect(() => { loadLastCheck(); }, [loadLastCheck]);
+  const checkedToday = !!lastCheck && new Date(lastCheck.checked_at).toDateString() === new Date().toDateString();
 
   useEffect(() => {
     // RLS returns only the caller's own driver record.
@@ -269,20 +283,20 @@ export default function DriverWorkspace() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-2 min-w-0">
-          {openJob || showMessages ? (
-            <Button variant="ghost" size="icon" aria-label="Back to my jobs" onClick={() => { setOpenJobId(null); setShowMessages(false); }}>
+          {openJob || showMessages || showCheck ? (
+            <Button variant="ghost" size="icon" aria-label="Back to my jobs" onClick={() => { setOpenJobId(null); setShowMessages(false); setShowCheck(false); }}>
               <ArrowLeft className="w-5 h-5" />
             </Button>
           ) : (
             <Truck className="w-6 h-6 text-primary shrink-0" />
           )}
           <div className="min-w-0">
-            <p className="font-semibold truncate">{showMessages ? "Messages" : openJob ? openJob.reference : "My jobs"}</p>
+            <p className="font-semibold truncate">{showCheck ? "Truck check" : showMessages ? "Messages" : openJob ? openJob.reference : "My jobs"}</p>
             <p className="text-xs text-muted-foreground truncate">{profile?.name ?? profile?.email}</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" aria-label="Messages" onClick={() => { setShowMessages(true); setOpenJobId(null); }}>
+          <Button variant="ghost" size="icon" aria-label="Messages" onClick={() => { setShowMessages(true); setOpenJobId(null); setShowCheck(false); }}>
             <MessageSquare className="w-5 h-5" />
           </Button>
           <Button variant="ghost" size="icon" aria-label="Refresh" onClick={() => void load()}>
@@ -296,7 +310,14 @@ export default function DriverWorkspace() {
 
       <main className="mx-auto max-w-xl p-4 space-y-4">
         <LocationBanner sharing={sharing} />
-        {showMessages ? (
+        {showCheck && me ? (
+          <DriverTruckCheck
+            orgId={profile?.organization_id ?? ""}
+            driverId={me.id}
+            vehicleId={me.vehicle_id}
+            onClose={() => { setShowCheck(false); loadLastCheck(); }}
+          />
+        ) : showMessages ? (
           <DriverMessages userId={profile?.id} />
         ) : openJob ? (
           <JobDetail
@@ -325,6 +346,29 @@ export default function DriverWorkspace() {
                 <JobCard key={job.id} job={job} onOpen={() => setOpenJobId(job.id)} />
               ))}
             </section>
+            {me && (
+              <button
+                type="button"
+                onClick={() => setShowCheck(true)}
+                className={`w-full text-left rounded-xl border p-4 flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  lastCheck?.critical_defect && !lastCheck.rectified_at ? "border-red-500/50 bg-red-500/5"
+                    : checkedToday ? "border-green-500/40 bg-green-500/5" : "border-amber-500/50 bg-amber-500/5"}`}
+              >
+                {lastCheck?.critical_defect && !lastCheck.rectified_at
+                  ? <ShieldAlert className="w-6 h-6 text-red-500 shrink-0" />
+                  : <ClipboardCheck className={`w-6 h-6 shrink-0 ${checkedToday ? "text-green-500" : "text-amber-500"}`} />}
+                <div className="min-w-0">
+                  <p className="font-semibold">Truck check</p>
+                  <p className="text-xs text-muted-foreground">
+                    {lastCheck?.critical_defect && !lastCheck.rectified_at
+                      ? "Do not drive: a critical defect is waiting for the office"
+                      : checkedToday
+                        ? `Done today at ${new Date(lastCheck!.checked_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}. Tap to do another`
+                        : "Daily DVSA walkaround check not done yet today"}
+                  </p>
+                </div>
+              </button>
+            )}
             {me && (
               <section className="grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={() => setShowIncident(true)}>Report incident</Button>
@@ -522,54 +566,7 @@ function PodCapture({ job, onDone, onCancel }: { job: Job; onDone: () => Promise
   const [notes, setNotes] = useState("");
   const [hasSignature, setHasSignature] = useState(false);
   const [saving, setSaving] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const drawing = useRef(false);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    canvas.width = canvas.offsetWidth;
-    canvas.height = 160;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 2;
-    ctx.lineCap = "round";
-  }, []);
-
-  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  };
-
-  const down = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drawing.current = true;
-    const p = point(e);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-  };
-  const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!drawing.current || !ctx) return;
-    const p = point(e);
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-    setHasSignature(true);
-  };
-  const up = () => { drawing.current = false; };
-
-  const clear = () => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    setHasSignature(false);
-  };
+  const padRef = useRef<SignaturePadHandle>(null);
 
   const submit = async () => {
     if (!photo && !hasSignature) {
@@ -595,7 +592,7 @@ function PodCapture({ job, onDone, onCancel }: { job: Job; onDone: () => Promise
           throw new Error(`Photo upload failed: ${error.message}`);
         }
       }
-      const signature = hasSignature ? canvasRef.current?.toDataURL("image/png") ?? null : null;
+      const signature = hasSignature ? padRef.current?.toDataURL() ?? null : null;
       // The server stores "Received by: <recipient>" + notes, checks the photo
       // belongs to this job and completes the job.
       // Where the proof was captured, when the browser can tell (optional on the server).
@@ -622,21 +619,7 @@ function PodCapture({ job, onDone, onCancel }: { job: Job; onDone: () => Promise
         <Input id="pod-photo" type="file" accept="image/*" capture="environment"
           onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
       </div>
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <Label className="flex items-center gap-2"><PenLine className="w-4 h-4" />Recipient signature</Label>
-          <Button type="button" variant="ghost" size="sm" onClick={clear}>Clear</Button>
-        </div>
-        <canvas
-          ref={canvasRef}
-          aria-label="Signature pad"
-          className="w-full h-40 rounded-lg border border-border touch-none bg-white"
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerLeave={up}
-        />
-      </div>
+      <SignaturePad ref={padRef} label="Recipient signature" onChange={setHasSignature} />
       <div className="space-y-1.5">
         <Label htmlFor="pod-recipient">Received by</Label>
         <Input id="pod-recipient" value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Recipient name" autoComplete="off" />

@@ -12,6 +12,7 @@
 import { useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { alertCheckId } from "@/lib/vehicleChecklist";
 
 export function useRealtimeNotifications(enabled: boolean = true) {
   const channelsRef = useRef<any[]>([]);
@@ -72,6 +73,17 @@ export function useRealtimeNotifications(enabled: boolean = true) {
       .channel("notify-messages")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
         const msg = payload.new as any;
+        // Movido Checks: the database writes this on a safety critical defect.
+        // TODO(email): also email managers once an email provider key exists.
+        if (msg.channel === "alert" && msg.sender_id === "system" && msg.recipient_id === "dispatch") {
+          const checkId = alertCheckId(msg.content ?? "");
+          toast.error("Safety critical defect: do not drive", {
+            description: String(msg.content ?? "").replace(/\s*\[check:[^\]]+\]$/, "").slice(0, 200),
+            duration: Infinity,
+            action: { label: "Review", onClick: () => { window.location.href = `/vehicle-checks${checkId ? `?check=${checkId}` : ""}`; } },
+          });
+          return;
+        }
         if (msg.channel === "driver") {
           toast.info(`💬 New message from driver`, {
             description: msg.content?.slice(0, 60) + (msg.content?.length > 60 ? "..." : ""),
