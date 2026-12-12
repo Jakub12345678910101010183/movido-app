@@ -22,11 +22,11 @@ import {
   Clock,
   PoundSterling,
   Mail,
-  Phone,
   MapPin,
-  Truck
+  Truck,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import { PROVIDER, mailto } from "@/lib/provider";
 import Footer from "@/components/Footer";
 
 const plans = [
@@ -42,7 +42,8 @@ const plans = [
       "Jobs with multiple stops and dispatch",
       "Live driver map",
       "Driver screen in the phone's browser",
-      "Proof of delivery (photo + signature)",
+      "Proof of delivery (photo and signature)",
+      "Daily vehicle checks with defect photos, driver sign off and a printable record",
       "Customer tracking links",
       "Email support",
     ],
@@ -98,7 +99,11 @@ const faqs = [
   },
   {
     question: "Is there a free trial?",
-    answer: "Yes. Every new company account gets a 14-day free trial with all features for up to 5 vehicles. No card is needed to start — you subscribe when you are ready."
+    answer: "Yes. Every new company account gets a 14-day free trial with all features for up to 5 vehicles. No card is needed to start; you subscribe when you are ready."
+  },
+  {
+    question: "Does MOViDO handle daily vehicle checks?",
+    answer: "Yes, on every plan. Drivers complete a DVSA style walkaround check on their phone before they drive, add photos and notes for any defect and sign the check off. Safety critical defects are flagged to the office, and dispatch can view and print the record for your files. You remain responsible for acting on defects and keeping the records your operator licence requires."
   },
   {
     question: "Do you support UK-specific requirements?",
@@ -115,7 +120,7 @@ export default function Pricing() {
   // Stripe Checkout — redirects to Stripe-hosted payment page
   const handleCheckout = async (plan: typeof plans[0]) => {
     if (!plan.price) {
-      window.location.href = "mailto:movidologistics@gmail.com?subject=Enterprise%20Plan%20Enquiry";
+      window.location.href = mailto("Enterprise Plan Enquiry");
       return;
     }
 
@@ -166,14 +171,15 @@ export default function Pricing() {
   // ROI Calculator state
   const [fleetSize, setFleetSize] = useState(10);
   const [avgMilesPerDay, setAvgMilesPerDay] = useState(150);
-  const [fuelCostPerMile, setFuelCostPerMile] = useState(1.05);
+  const [fuelCostPerMile, setFuelCostPerMile] = useState(0.75);
   const [dispatchHoursPerDay, setDispatchHoursPerDay] = useState(4);
   const [hourlyDispatchCost, setHourlyDispatchCost] = useState(18);
-  const [fuelSavingPct, setFuelSavingPct] = useState(5);
+  const [fuelSavingPct, setFuelSavingPct] = useState(1);
   const [timeSavingPct, setTimeSavingPct] = useState(10);
 
   // ROI Calculations
-  // The visitor's own estimates — MOViDO makes no savings claim.
+  // The visitor's own estimates; MOViDO makes no savings claim. Defaults are
+  // deliberately modest (about 0.75 per mile for an HGV, 1% fuel saving).
   const fuelSavingsPercent = fuelSavingPct / 100;
   const timeSavingsPercent = timeSavingPct / 100;
   
@@ -296,7 +302,7 @@ export default function Pricing() {
             </div>
             <h2 className="text-4xl font-bold mb-4">Calculate Your Savings</h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              An illustration using your own figures. Savings depend on your operation and are not guaranteed.
+              An illustration using your own figures. The starting values are deliberately modest; change them to match your fleet. Savings depend on your operation and are not guaranteed.
             </p>
           </div>
 
@@ -457,7 +463,7 @@ export default function Pricing() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">ROI</p>
+                    <p className="text-xs text-muted-foreground">Return on subscription</p>
                     <p className="text-xl font-mono font-bold text-cyan">
                       {roi.toFixed(0)}%
                     </p>
@@ -477,13 +483,13 @@ export default function Pricing() {
             <p className="text-muted-foreground">Get in touch about plans, features or a walkthrough.</p>
           </div>
           <div className="flex flex-col sm:flex-row justify-center gap-6">
-            <a href="mailto:movidologistics@gmail.com" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+            <a href={mailto("MOViDO enquiry")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
               <Mail className="w-4 h-4 text-primary" />
-              <span>movidologistics@gmail.com</span>
+              <span>{PROVIDER.email}</span>
             </a>
-            <a href="tel:07446377863" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-              <Phone className="w-4 h-4 text-primary" />
-              <span>07446 377 863</span>
+            <a href={PROVIDER.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+              <Globe className="w-4 h-4 text-primary" />
+              <span>{PROVIDER.websiteLabel}</span>
             </a>
           </div>
         </div>
@@ -556,7 +562,7 @@ export default function Pricing() {
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="text-4xl font-bold mb-4">Try MOViDO with your own fleet</h2>
             <p className="text-muted-foreground text-lg mb-8">
-              Start your 14-day free trial today — up to 5 vehicles, no card needed.
+              Start your 14-day free trial today with up to 5 vehicles. No card needed.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="glow-cyan w-full">
@@ -564,7 +570,7 @@ export default function Pricing() {
                   Start Free Trial
                   </Link>
                 </Button>
-              <Button size="lg" variant="outline" onClick={() => window.location.href = 'mailto:movidologistics@gmail.com?subject=Sales%20Enquiry'}>
+              <Button size="lg" variant="outline" onClick={() => window.location.href = mailto("Sales Enquiry")}>
                 Contact Sales
               </Button>
             </div>

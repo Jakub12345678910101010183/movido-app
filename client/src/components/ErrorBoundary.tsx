@@ -38,7 +38,7 @@ class ErrorBoundary extends Component<Props, State> {
 
             <h2 className="text-xl mb-2">Something went wrong.</h2>
             <p className="text-sm text-muted-foreground mb-6 text-center">
-              Reload the page to try again. If it keeps happening, contact movidologistics@gmail.com.
+              Reload the page to try again. If it keeps happening, contact info@mariobuildsai.co.uk.
             </p>
 
             {import.meta.env.DEV && (

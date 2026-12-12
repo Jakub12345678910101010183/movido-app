@@ -25,6 +25,9 @@ import {
   CheckCircle2,
   Download,
   MessageSquare,
+  ClipboardCheck,
+  Printer,
+  AlertTriangle,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -57,7 +60,7 @@ const features = [
   {
     icon: Clock,
     title: "Customer Tracking Links",
-    description: "Every job gets a private tracking link. Your customer sees the delivery status and driver position — never the driver's phone number."
+    description: "Every job gets a private tracking link. Your customer sees the delivery status and driver position, never the driver's phone number."
   },
   {
     icon: Bell,
@@ -117,7 +120,7 @@ export default function Home() {
             </h1>
             
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-              Plan jobs, dispatch drivers, follow them live on the map and collect proof of delivery — in one web app for your office and your drivers' phones.
+              Plan jobs, dispatch drivers, follow them live on the map and collect proof of delivery, all in one web app for your office and your drivers' phones.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -273,6 +276,81 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Vehicle Checks Section */}
+      <section className="py-24 relative overflow-hidden" id="vehicle-checks">
+        <div className="absolute inset-0 grid-pattern opacity-20" />
+        <div className="container relative">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full border border-primary/30 bg-primary/5">
+                <ClipboardCheck className="w-4 h-4 text-primary" />
+                <span className="text-sm font-medium text-primary">Vehicle checks</span>
+              </div>
+              <h2 className="text-4xl font-bold mb-6">Daily walkaround checks, done on the driver's phone</h2>
+              <p className="text-muted-foreground text-lg mb-8">
+                Every HGV needs a walkaround check before it goes on the road. MOViDO gives drivers a DVSA style checklist on
+                their phone, so the check is recorded, defects reach the office straight away and you keep a record you can
+                print or show when asked.
+              </p>
+              <ul className="space-y-4">
+                {[
+                  { icon: ClipboardCheck, title: "DVSA style checklist", text: "Lights, tyres, brakes, mirrors, coupling, load security and the other walkaround items, ticked off one by one" },
+                  { icon: Camera, title: "Defect photos", text: "Drivers photograph and describe each defect, and safety critical defects are flagged to the office" },
+                  { icon: CheckCircle2, title: "Driver sign off", text: "Each check is signed off by the driver with the vehicle, odometer reading, date and time" },
+                  { icon: Printer, title: "Printable record", text: "Dispatch sees every check and can print a clean record for your files or an inspection" },
+                ].map(({ icon: Icon, title, text }) => (
+                  <li key={title} className="flex items-start gap-3">
+                    <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Icon className="w-4 h-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium">{title}</p>
+                      <p className="text-sm text-muted-foreground">{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <figure className="relative">
+              <div className="absolute -inset-4 bg-primary/10 rounded-2xl blur-xl" aria-hidden="true" />
+              <div className="relative card-terminal overflow-hidden shadow-2xl" aria-hidden="true">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                  <span className="text-sm font-semibold">Vehicle check · HGV-07</span>
+                  <span className="text-xs text-amber-400">1 defect</span>
+                </div>
+                <div className="p-4 space-y-2">
+                  {[
+                    { item: "Lights and indicators", ok: true },
+                    { item: "Tyres and wheel fixings", ok: true },
+                    { item: "Brake lines and couplings", ok: true },
+                    { item: "Mirrors and glass", ok: false },
+                    { item: "Load security", ok: true },
+                  ].map((c) => (
+                    <div key={c.item} className="flex items-center justify-between rounded-lg border border-border bg-muted/20 px-3 py-2">
+                      <span className="text-xs">{c.item}</span>
+                      {c.ok ? (
+                        <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4 text-amber-400" />
+                      )}
+                    </div>
+                  ))}
+                  <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2">
+                    <p className="text-xs text-amber-400 font-medium">Nearside mirror cracked</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">1 photo · reported to dispatch</p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 text-[11px] text-muted-foreground">
+                    <span>Signed off by Sam · 06:12</span>
+                    <span className="font-mono">184,220 mi</span>
+                  </div>
+                </div>
+              </div>
+              <figcaption className="relative mt-3 text-center text-xs text-muted-foreground">Illustration of a vehicle check</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
       {/* AI Route Demo Section */}
       <AIRouteDemo />
 
@@ -288,7 +366,7 @@ export default function Home() {
           <div className="max-w-xl">
             <h2 className="text-4xl font-bold mb-6">Built for British Roads</h2>
             <p className="text-muted-foreground text-lg mb-8">
-              Based in Northampton, MOViDO is built for UK operators: miles by default, UK time, truck routing through TomTom with your vehicle's height and weight, UK Clean Air Zones marked on the map, and working-time hours recorded per driver.
+              Based in Northampton, MOViDO is built for UK operators: miles by default, UK time, truck routing through TomTom with your vehicle's height and weight, UK Clean Air Zones marked on the map, daily walkaround checks with defect reporting, and working-time hours recorded per driver.
             </p>
             <div className="grid grid-cols-2 gap-4">
               <div className="card-terminal p-4">
@@ -344,13 +422,14 @@ export default function Home() {
                 Everything your drivers need, in their phone's browser
               </h2>
               <p className="text-muted-foreground text-lg mb-8">
-                Drivers sign in at movidologistics.uk/driver — no app store, no install. They see their jobs, work through stops and capture proof of delivery.
+                Drivers sign in at movidologistics.uk/driver in their phone's browser. There is nothing to install today. They see their jobs, do their daily vehicle check, work through stops and capture proof of delivery.
               </p>
 
               <ul className="space-y-4 mb-10">
                 {[
                   { icon: Navigation, text: "One tap opens the route in the phone's maps app" },
-                  { icon: Camera, text: "Proof of delivery — photo, signature and recipient name" },
+                  { icon: ClipboardCheck, text: "Daily vehicle walkaround check with defect photos and sign off" },
+                  { icon: Camera, text: "Proof of delivery: photo, signature and recipient name" },
                   { icon: MapPin, text: "Location sharing while the MOViDO screen is open (phones pause it when the screen is off)" },
                   { icon: Fuel, text: "Fuel fills and incident reports straight from the cab" },
                   { icon: MessageSquare, text: "Messages with dispatch" },
@@ -388,7 +467,7 @@ export default function Home() {
               </div>
               <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
                 <Download className="w-3 h-3" />
-                Drivers use MOViDO in their phone's browser today at movidologistics.uk/driver — no install needed
+                Drivers use MOViDO in their phone's browser today at movidologistics.uk/driver. Native apps are coming soon.
               </p>
             </div>
 
