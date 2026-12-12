@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movido Logistics | Presentation</title>
+<meta name="description" content="Dispatch software for small UK hauliers: jobs, live tracking, proof of delivery and DVSA vehicle checks.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#05090C;overflow:hidden;font-family:'Lexend',Arial,sans-serif}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+#stage>section{position:absolute;inset:0;box-sizing:border-box;width:1920px;height:1080px;opacity:0;visibility:hidden;transition:opacity .35s}
+#stage>section.on{opacity:1;visibility:visible}
+#stage>section:not(.on) .rise{animation:none}
+.nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:5;font:16px Lexend,Arial,sans-serif;color:#A9BFC2}
+.nav button{background:#14212A;color:#EAF4F4;border:1px solid #22343F;border-radius:999px;width:48px;height:48px;font-size:22px;cursor:pointer}
+.nav button:hover{border-color:#22D3EE}
+:root{--bg:#0B1115;--bg2:#101A20;--panel:#14212A;--line:#22343F;--text:#EAF4F4;--soft:#A9BFC2;--cyan:#22D3EE;--amber:#F5A524;--red:#F26B6B}
+section{padding:128px;background:var(--bg);color:var(--text);font-family:'Lexend',Arial,sans-serif;display:flex;flex-direction:column;gap:40px}
+section.alt{background:var(--bg2)}
+h1{font-size:112px;font-weight:700;line-height:1.05;margin:0;letter-spacing:-1px}
+h2{font-size:64px;font-weight:600;line-height:1.1;margin:0}
+h3{font-size:32px;font-weight:600;margin:0;color:var(--text)}
+p{font-size:28px;line-height:1.5;margin:0;color:var(--soft)}
+.eyebrow{font-size:24px;font-weight:600;color:var(--cyan);letter-spacing:1px}
+.lead{font-size:40px;line-height:1.35;color:var(--soft);max-width:1400px}
+.glow{position:absolute;left:0;top:0;width:1920px;height:1080px;background:radial-gradient(900px 600px at 82% 18%,rgba(34,211,238,.18),rgba(34,211,238,0) 70%)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:32px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.card p{font-size:26px}
+.card .tag{font-size:24px;font-weight:600;color:var(--cyan)}
+.cols{display:flex;gap:64px;align-items:flex-start}
+.cols>div{flex:1;display:flex;flex-direction:column;gap:28px}
+.item{display:flex;gap:20px;align-items:flex-start}
+.item p{font-size:28px;color:var(--text)}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--cyan);margin-top:14px;flex-shrink:0}
+.big{font-size:112px;font-weight:700;color:var(--cyan);line-height:1}
+.alert{background:rgba(242,107,107,.12);border:1px solid var(--red);border-radius:24px;padding:32px 40px;display:flex;flex-direction:column;gap:8px}
+.alert h3{color:var(--red)}
+.price{font-size:96px;font-weight:700;color:var(--text);line-height:1}
+.price span{font-size:32px;font-weight:400;color:var(--soft)}
+.cta{background:var(--cyan);color:#0B1115;border-radius:999px;padding:24px 48px;font-size:32px;font-weight:600;align-self:flex-start}
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--soft)}
+section .rise{animation:rise .6s ease both}
+section .d1{animation-delay:.15s}section .d2{animation-delay:.3s}section .d3{animation-delay:.45s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+</style></head><body>
+<div id="stage">
+<section id="cover" data-transition="fade">
+<div class="glow"></div>
+<p class="eyebrow">MOViDO LOGISTICS</p>
+<h1 class="rise" style="max-width:1400px">Dispatch software for small UK hauliers</h1>
+<p class="lead rise d1">Jobs, live tracking, proof of delivery and DVSA vehicle checks in one place. Built by a working HGV driver.</p>
+<p class="foot">movidologistics.uk</p>
+</section>
+
+<section id="problem" class="alt">
+<p class="eyebrow">THE PROBLEM</p>
+<h2>Most small fleets still run on phone calls and paper</h2>
+<div class="grid3">
+<div class="card rise"><p class="tag">Jobs</p><h3>Sent by text and WhatsApp</h3><p>Details get lost, drivers call back, nobody knows what is done.</p></div>
+<div class="card rise d1"><p class="tag">Vehicle checks</p><h3>Paper sheets in the cab</h3><p>Hard to find when DVSA asks, easy to fill in after the fact.</p></div>
+<div class="card rise d2"><p class="tag">Customers</p><h3>“Where is my delivery?”</h3><p>The office rings the driver, the driver rings back, time is wasted.</p></div>
+</div>
+</section>
+
+<section id="overview">
+<p class="eyebrow">WHAT MOVIDO DOES</p>
+<h2>One system for the office, the driver and the customer</h2>
+<div class="grid3">
+<div class="card rise"><p class="tag">Office</p><h3>Dispatch Centre</h3><p>Create jobs, assign drivers and trucks, see every vehicle on a live map.</p></div>
+<div class="card rise d1"><p class="tag">Driver</p><h3>Driver screen</h3><p>Jobs, daily vehicle check, proof of delivery and messages on any phone.</p></div>
+<div class="card rise d2"><p class="tag">Customer</p><h3>Tracking link</h3><p>A live link shows where the delivery is, with no login needed.</p></div>
+</div>
+</section>
+
+<section id="dispatch" class="alt">
+<p class="eyebrow">DISPATCH CENTRE</p>
+<h2>Plan the day in minutes</h2>
+<div class="cols">
+<div>
+<div class="item rise"><div class="dot"></div><p>Jobs with multiple stops, priorities and ETAs</p></div>
+<div class="item rise d1"><div class="dot"></div><p>Live map of the fleet with Clean Air Zones marked</p></div>
+<div class="item rise d2"><div class="dot"></div><p>TomTom truck routing that respects HGV limits</p></div>
+<div class="item rise d3"><div class="dot"></div><p>AI route planner that puts multi drop stops in the best order</p></div>
+</div>
+<div>
+<div class="item rise"><div class="dot"></div><p>Messenger with every driver, plus broadcasts</p></div>
+<div class="item rise d1"><div class="dot"></div><p>Maintenance, incidents and team roles</p></div>
+<div class="item rise d2"><div class="dot"></div><p>CSV reports for jobs, drivers and vehicles</p></div>
+</div>
+</div>
+</section>
+
+<section id="driver">
+<p class="eyebrow">DRIVER SCREEN</p>
+<h2>Works on any phone, no app store download</h2>
+<div class="cols">
+<div>
+<div class="item rise"><div class="dot"></div><p>Drivers open movidologistics.uk/driver and sign in</p></div>
+<div class="item rise d1"><div class="dot"></div><p>iPhone or Android, added to the home screen like an app</p></div>
+<div class="item rise d2"><div class="dot"></div><p>Always up to date, nothing to install or update</p></div>
+</div>
+<div>
+<div class="item rise"><div class="dot"></div><p>Start a job, one tap to open the route in maps</p></div>
+<div class="item rise d1"><div class="dot"></div><p>Proof of delivery with photo, signature and name</p></div>
+<div class="item rise d2"><div class="dot"></div><p>Messages with the office, fuel and incident reports</p></div>
+</div>
+</div>
+</section>
+
+<section id="checks" class="alt">
+<p class="eyebrow">MOVIDO CHECKS</p>
+<h2>DVSA daily walkaround checks, done properly</h2>
+<div class="cols">
+<div>
+<div class="item rise"><div class="dot"></div><p>32 point HGV checklist based on DVSA guidance</p></div>
+<div class="item rise d1"><div class="dot"></div><p>Defect photos, notes and the driver’s signed declaration</p></div>
+<div class="item rise d2"><div class="dot"></div><p>Office marks defects fixed, with who, when and what was done</p></div>
+<div class="item rise d3"><div class="dot"></div><p>Printable record to keep for 15 months</p></div>
+</div>
+<div>
+<div class="alert rise d2"><h3>Do not drive</h3><p>A safety critical defect instantly alerts the office and blocks the vehicle until it is rectified.</p></div>
+</div>
+</div>
+</section>
+
+<section id="tracking">
+<p class="eyebrow">PROOF AND TRACKING</p>
+<h2>Fewer “where is it?” calls</h2>
+<div class="grid2">
+<div class="card rise"><p class="tag">Proof of delivery</p><h3>Captured at the door</h3><p>Photo, recipient signature, name and time, saved to the job straight away for the office to see.</p></div>
+<div class="card rise d1"><p class="tag">Customer tracking</p><h3>One link per job</h3><p>Send the customer a live link with the driver’s position, status and ETA. No login, no app.</p></div>
+</div>
+</section>
+
+<section id="pricing" class="alt">
+<p class="eyebrow">PRICING</p>
+<h2>Simple monthly price per vehicle</h2>
+<div class="grid2">
+<div class="card rise"><p class="tag">Starter</p><p class="price">£19<span> per vehicle a month</span></p><p>Jobs, live map, driver screen, proof of delivery and vehicle checks.</p></div>
+<div class="card rise d1"><p class="tag">Professional</p><p class="price">£35<span> per vehicle a month</span></p><p>Everything in Starter plus the full dispatch and planning tools.</p></div>
+</div>
+<p class="rise d2">14 day free trial for up to 5 vehicles. No card needed. Pay yearly and get 2 months free.</p>
+</section>
+
+<section id="next" data-transition="fade">
+<div class="glow"></div>
+<p class="eyebrow">NEXT STEP</p>
+<h1 class="rise" style="max-width:1300px">Try it with your own fleet</h1>
+<p class="lead rise d1">Set up your trucks and drivers in an afternoon and run real jobs for 14 days, free.</p>
+<p class="cta rise d2">movidologistics.uk</p>
+<p class="foot">Movido is a product of Mario Builds AI · info@mariobuildsai.co.uk</p>
+</section>
+
+</div>
+<div class="nav"><button id="prev" aria-label="Previous slide">&#8249;</button><span id="count">1 / 9</span><button id="next" aria-label="Next slide">&#8250;</button></div>
+<script>
+const st=document.getElementById('stage'),ss=[...st.children];let i=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='translate(-50%,-50%) scale('+s+')';}
+function show(n){i=Math.max(0,Math.min(ss.length-1,n));ss.forEach((s,k)=>s.classList.toggle('on',k===i));document.getElementById('count').textContent=(i+1)+' / '+ss.length;history.replaceState(null,'','#'+(i+1));}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
+document.getElementById('next').onclick=()=>show(i+1);document.getElementById('prev').onclick=()=>show(i-1);
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1));x0=null;});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
