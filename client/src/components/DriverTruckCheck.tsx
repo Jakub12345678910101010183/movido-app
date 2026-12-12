@@ -81,7 +81,7 @@ export function DriverTruckCheck({ orgId, driverId, vehicleId: assignedVehicleId
 
   useEffect(() => {
     if (assignedVehicleId) return;
-    void supabase.from("vehicles").select("id, vehicle_id, registration").order("vehicle_id")
+    void (supabase as unknown as { rpc: (f: string) => PromiseLike<{ data: unknown }> }).rpc("driver_list_vehicles")
       .then(({ data }) => setFleet((data ?? []) as { id: number; vehicle_id: string; registration: string | null }[]));
   }, [assignedVehicleId]);
 
