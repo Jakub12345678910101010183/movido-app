@@ -48,13 +48,6 @@ export default function Privacy() {
             the driver chooses, for proof of delivery, vehicle checks (including photos of defects), incidents and fuel
             receipts, only when the driver takes or picks a photo. It does not access the microphone or contacts.
           </li>
-          <li>
-            <strong>Native driver apps (coming soon):</strong> MOViDO Driver apps for Android and iPhone are in development
-            and are not yet available. When they launch, this policy will be updated before they collect any data. We
-            expect them to share location while a job is in progress, including when the app is in the background, only
-            after asking the driver for permission and while showing a notification, and to use a push notification token
-            so the office can send job updates.
-          </li>
           <li><strong>Vehicle checks:</strong> the daily walkaround checklist results, defects found with notes and photos, the driver who signed off the check, the vehicle, the odometer reading and the date and time.</li>
           <li><strong>Vehicles:</strong> fleet number, registration, make, model, dimensions, weight, fuel level, mileage and maintenance records.</li>
           <li><strong>Jobs and customers:</strong> customer name and phone, pickup, stop and delivery addresses and coordinates, times, status and notes.</li>

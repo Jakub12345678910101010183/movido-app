@@ -20,8 +20,8 @@ export default function Terms() {
           MOViDO lets a transport company manage vehicles, drivers and jobs with multiple stops, plan truck routes, follow
           drivers who share their location from the driver screen, collect proof of delivery, give customers tracking links,
           record daily vehicle walkaround checks and defects, and record incidents, fuel, maintenance and working hours.
-          Drivers use the Service in their phone's web browser; native apps for Android and iPhone are coming soon and are
-          not yet available. Features may change as the product develops.
+          Drivers use the Service in their phone's web browser, with no app store download needed. Features may change as the
+          product develops.
         </p>
         <ul>
           <li>
