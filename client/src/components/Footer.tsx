@@ -4,7 +4,8 @@
  */
 
 import { Link } from "wouter";
-import { Truck, Mail, Phone } from "lucide-react";
+import { Truck, Mail, Globe } from "lucide-react";
+import { PROVIDER, mailto } from "@/lib/provider";
 
 export default function Footer() {
   return (
@@ -24,6 +25,9 @@ export default function Footer() {
             <p className="text-sm text-muted-foreground">
               © 2026 MOViDO. Northampton, UK.
             </p>
+            <p className="text-xs text-muted-foreground max-w-xs text-center md:text-left">
+              MOViDO is a product of {PROVIDER.business}, run by {PROVIDER.owner} ({PROVIDER.status}).
+            </p>
             <nav aria-label="Legal" className="flex gap-4 text-sm">
               <Link href="/privacy" className="text-muted-foreground hover:text-foreground">Privacy Policy</Link>
               <Link href="/terms" className="text-muted-foreground hover:text-foreground">Terms of Service</Link>
@@ -32,19 +36,21 @@ export default function Footer() {
 
           {/* Contact Info */}
           <div className="flex flex-col sm:flex-row gap-6 text-sm">
-            <a 
-              href="mailto:movidologistics@gmail.com" 
+            <a
+              href={mailto()}
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
             >
               <Mail className="w-4 h-4 text-primary" />
-              <span>movidologistics@gmail.com</span>
+              <span>{PROVIDER.email}</span>
             </a>
-            <a 
-              href="tel:07446377863" 
+            <a
+              href={PROVIDER.website}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
             >
-              <Phone className="w-4 h-4 text-primary" />
-              <span>07446 377 863</span>
+              <Globe className="w-4 h-4 text-primary" />
+              <span>{PROVIDER.websiteLabel}</span>
             </a>
           </div>
         </div>

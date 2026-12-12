@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Filter, Edit, Trash2, MapPin, Gauge, Weight, Ruler, ArrowUpRight, Fuel, Calendar, RefreshCw, Loader2 } from "lucide-react";
+import { Plus, Search, Filter, Edit, Trash2, MapPin, Gauge, Weight, Ruler, ArrowUpRight, Calendar, RefreshCw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useVehicles } from "@/hooks/useSupabaseData";
 import type { Vehicle } from "@/lib/database.types";
@@ -34,14 +34,13 @@ interface VehicleFormData {
   width: string;
   weight: string;
   current_location: string;
-  fuel_level: number;
   mileage: number;
 }
 
 const defaultFormData: VehicleFormData = {
   vehicle_id: "", type: "hgv", make: "", model: "", registration: "",
   status: "idle", height: "4.0", width: "2.55", weight: "15",
-  current_location: "Depot", fuel_level: 100, mileage: 0,
+  current_location: "Depot", mileage: 0,
 };
 
 export default function Fleet() {
@@ -80,7 +79,7 @@ export default function Fleet() {
         width: formData.width ? parseFloat(formData.width) : null,
         weight: formData.weight ? parseFloat(formData.weight) : null,
         current_location: formData.current_location || null,
-        fuel_level: formData.fuel_level, mileage: formData.mileage,
+        mileage: formData.mileage,
       });
       setShowAddModal(false);
       setFormData(defaultFormData);
@@ -102,7 +101,7 @@ export default function Fleet() {
         width: formData.width ? parseFloat(formData.width) : null,
         weight: formData.weight ? parseFloat(formData.weight) : null,
         current_location: formData.current_location || null,
-        fuel_level: formData.fuel_level, mileage: formData.mileage,
+        mileage: formData.mileage,
       });
       setShowEditModal(false); setSelectedVehicleId(null); setFormData(defaultFormData);
       toast.success("Vehicle updated successfully");
@@ -130,7 +129,7 @@ export default function Fleet() {
       model: vehicle.model || "", registration: vehicle.registration || "", status: vehicle.status,
       height: vehicle.height?.toString() || "4.0", width: vehicle.width?.toString() || "2.55",
       weight: vehicle.weight?.toString() || "15", current_location: vehicle.current_location || "",
-      fuel_level: vehicle.fuel_level ?? 100, mileage: vehicle.mileage ?? 0,
+      mileage: vehicle.mileage ?? 0,
     });
     setShowEditModal(true);
   };
@@ -184,7 +183,7 @@ export default function Fleet() {
           <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">Total Vehicles</p><p className="text-2xl font-mono font-bold text-cyan">{vehicles.length}</p></div>
           <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">Active</p><p className="text-2xl font-mono font-bold text-green-500">{vehicles.filter(v => v.status === "active").length}</p></div>
           <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">In Maintenance</p><p className="text-2xl font-mono font-bold text-blue-500">{vehicles.filter(v => v.status === "maintenance").length}</p></div>
-          <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1" title="Average of the fuel levels entered on vehicle records, not measured">Avg. Fuel Level (recorded)</p><p className="text-2xl font-mono font-bold text-amber-500">{vehicles.length > 0 ? Math.round(vehicles.reduce((a, v) => a + (v.fuel_level ?? 0), 0) / vehicles.length) : 0}%</p></div>
+          <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">Idle</p><p className="text-2xl font-mono font-bold text-amber-500">{vehicles.filter(v => v.status === "idle").length}</p></div>
         </div>
 
         {/* Loading */}
@@ -211,8 +210,7 @@ export default function Fleet() {
                   <div className="bg-muted/30 rounded p-2 text-center"><Weight className="w-3 h-3 mx-auto mb-1 text-muted-foreground" /><p className="text-xs text-muted-foreground">Weight</p><p className="font-mono font-bold text-sm">{vehicle.weight || "-"}t</p></div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-                  <div className="flex items-center gap-1"><Fuel className="w-3 h-3" /><span className={(vehicle.fuel_level ?? 0) < 20 ? "text-red-500" : ""} title="Entered on the vehicle record, not measured">{vehicle.fuel_level ?? "—"}% recorded</span></div>
-                  <div className="flex items-center gap-1"><Gauge className="w-3 h-3" /><span title="Entered on the vehicle record, not measured">{vehicle.mileage != null ? `${(vehicle.mileage / 1000).toFixed(0)}k mi recorded` : "—"}</span></div>
+                  <div className="flex items-center gap-1"><Gauge className="w-3 h-3" /><span title="Typed in by hand on the vehicle record, not measured">{vehicle.mileage != null ? `${(vehicle.mileage / 1000).toFixed(0)}k mi (manual entry)` : "—"}</span></div>
                   {vehicle.next_service_date && <div className="flex items-center gap-1"><Calendar className="w-3 h-3" /><span>{new Date(vehicle.next_service_date).toLocaleDateString()}</span></div>}
                 </div>
                 <div className="flex items-center gap-2 pt-3 border-t border-border">

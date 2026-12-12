@@ -18,6 +18,21 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // Split vendor libraries into their own long lived, cacheable chunks
+        // so the app chunk is small and app deploys do not bust vendor caches.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "vendor-react";
+          if (id.includes("@supabase")) return "vendor-supabase";
+          if (/[\\/]node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|internmap|decimal\.js-light|react-smooth|recharts-scale|eventemitter3|lodash)[\\/]/.test(id)) return "vendor-charts";
+          if (id.includes("@radix-ui") || id.includes("@floating-ui")) return "vendor-ui";
+          if (id.includes("lucide-react")) return "vendor-icons";
+          return "vendor";
+        },
+      },
+    },
   },
   server: {
     host: true,

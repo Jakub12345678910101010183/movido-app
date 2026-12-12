@@ -150,7 +150,7 @@ export default function AIRouteDemo() {
           </div>
           <h2 className="text-4xl font-bold mb-4">Stop sequencing</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Watch MOViDO sequence an 8-drop multi-stop route out of Northampton — distances are calculated from the real drop locations.
+            Watch MOViDO sequence an 8-drop multi-stop route out of Northampton. Distances are calculated from the real drop locations.
           </p>
         </div>
 

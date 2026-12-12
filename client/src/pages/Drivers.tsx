@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Filter, Edit, Trash2, User, Phone, Mail, Clock, Star, RefreshCw, Loader2, Award, Bell, Send, Megaphone, AlertOctagon, UserPlus } from "lucide-react";
+import { Plus, Search, Filter, Edit, Trash2, User, Phone, Mail, Clock, RefreshCw, Loader2, Award, Bell, Send, Megaphone, AlertOctagon, UserPlus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -123,13 +123,13 @@ interface DriverFormData {
   name: string; email: string; phone: string;
   status: "on_duty" | "available" | "off_duty" | "on_break";
   license_type: string; hours_today: string; hours_week: string;
-  rating: string; total_deliveries: number;
+  total_deliveries: number;
 }
 
 const defaultForm: DriverFormData = {
   name: "", email: "", phone: "", status: "available",
   license_type: "Cat C (Rigid)", hours_today: "0", hours_week: "0",
-  rating: "4.5", total_deliveries: 0,
+  total_deliveries: 0,
 };
 
 export default function Drivers() {
@@ -171,7 +171,6 @@ export default function Drivers() {
         status: formData.status, license_type: formData.license_type || null,
         hours_today: parseFloat(formData.hours_today) || 0,
         hours_week: parseFloat(formData.hours_week) || 0,
-        rating: parseFloat(formData.rating) || 4.5,
         total_deliveries: formData.total_deliveries,
       });
       setShowAddModal(false); setFormData(defaultForm);
@@ -189,7 +188,6 @@ export default function Drivers() {
         status: formData.status, license_type: formData.license_type || null,
         hours_today: parseFloat(formData.hours_today) || 0,
         hours_week: parseFloat(formData.hours_week) || 0,
-        rating: parseFloat(formData.rating) || 4.5,
         total_deliveries: formData.total_deliveries,
       });
       setShowEditModal(false); setSelectedDriverId(null); setFormData(defaultForm);
@@ -212,7 +210,7 @@ export default function Drivers() {
       name: d.name, email: d.email || "", phone: d.phone || "", status: d.status,
       license_type: d.license_type || "Cat C (Rigid)",
       hours_today: d.hours_today?.toString() || "0", hours_week: d.hours_week?.toString() || "0",
-      rating: d.rating?.toString() || "4.5", total_deliveries: d.total_deliveries ?? 0,
+      total_deliveries: d.total_deliveries ?? 0,
     });
     setShowEditModal(true);
   };
@@ -320,9 +318,10 @@ export default function Drivers() {
         <div><Label>License Type</Label><Select value={formData.license_type} onValueChange={(v) => setFormData({ ...formData, license_type: v })}><SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Cat B (Car)">Cat B (Car)</SelectItem><SelectItem value="Cat C (Rigid)">Cat C (Rigid)</SelectItem><SelectItem value="Cat C+E (Artic)">Cat C+E (Artic)</SelectItem><SelectItem value="Cat D (Bus)">Cat D (Bus)</SelectItem></SelectContent></Select></div>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <div><Label>Hours Today</Label><Input className="mt-1.5 bg-muted/30" type="number" step="0.5" value={formData.hours_today} onChange={(e) => setFormData({ ...formData, hours_today: e.target.value })} /></div>
-        <div><Label>Hours This Week</Label><Input className="mt-1.5 bg-muted/30" type="number" step="0.5" value={formData.hours_week} onChange={(e) => setFormData({ ...formData, hours_week: e.target.value })} /></div>
+        <div><Label>Hours Today (manual entry)</Label><Input className="mt-1.5 bg-muted/30" type="number" step="0.5" value={formData.hours_today} onChange={(e) => setFormData({ ...formData, hours_today: e.target.value })} /></div>
+        <div><Label>Hours This Week (manual entry)</Label><Input className="mt-1.5 bg-muted/30" type="number" step="0.5" value={formData.hours_week} onChange={(e) => setFormData({ ...formData, hours_week: e.target.value })} /></div>
       </div>
+      <p className="text-xs text-muted-foreground">Hours are typed in by hand. They are not tachograph data and are not used for WTD compliance.</p>
     </div>
   );
 
@@ -349,7 +348,7 @@ export default function Drivers() {
           <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">Total Drivers</p><p className="text-2xl font-mono font-bold text-cyan">{drivers.length}</p></div>
           <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">On Duty</p><p className="text-2xl font-mono font-bold text-green-500">{drivers.filter(d => d.status === "on_duty").length}</p></div>
           <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">Available</p><p className="text-2xl font-mono font-bold text-cyan">{drivers.filter(d => d.status === "available").length}</p></div>
-          <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1" title="Average of the ratings entered on driver records, not measured">Avg. Rating (recorded)</p><p className="text-2xl font-mono font-bold text-amber-500">{drivers.length > 0 ? (drivers.reduce((a, d) => a + (d.rating ?? 0), 0) / drivers.length).toFixed(1) : "0.0"}</p></div>
+          <div className="card-terminal p-4"><p className="text-xs text-muted-foreground mb-1">Off Duty</p><p className="text-2xl font-mono font-bold text-muted-foreground">{drivers.filter(d => d.status === "off_duty").length}</p></div>
         </div>
 
         {isLoading && <div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /><span className="ml-2 text-muted-foreground">Loading drivers...</span></div>}
@@ -365,10 +364,9 @@ export default function Drivers() {
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Driver</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">License</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Entered on the driver record; no tachograph data">Hours Today (recorded)</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Entered on the driver record; no tachograph data">Hours/Week (recorded)</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Entered on the driver record">Rating (recorded)</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Entered on the driver record, not counted from jobs">Deliveries (recorded)</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours Today (manual entry)</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours/Week (manual entry)</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record, not counted from jobs">Deliveries (manual entry)</th>
                 <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
               </tr></thead>
               <tbody>
@@ -379,7 +377,6 @@ export default function Drivers() {
                     <td className="p-4"><span className="text-sm">{driver.license_type || "-"}</span></td>
                     <td className="p-4"><div className="flex items-center gap-1"><Clock className="w-3 h-3 text-muted-foreground" /><span className="font-mono">{driver.hours_today ?? 0}h</span></div></td>
                     <td className="p-4"><span className="font-mono">{driver.hours_week ?? 0}h</span></td>
-                    <td className="p-4"><div className="flex items-center gap-1"><Star className="w-3 h-3 text-amber-500 fill-amber-500" /><span className="font-mono">{driver.rating ?? 0}</span></div></td>
                     <td className="p-4"><div className="flex items-center gap-1"><Award className="w-3 h-3 text-muted-foreground" /><span className="font-mono">{driver.total_deliveries ?? 0}</span></div></td>
                     <td className="p-4"><div className="flex items-center justify-end gap-2">
                       <Button

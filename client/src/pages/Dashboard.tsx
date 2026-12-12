@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Link } from "wouter";
 import {
-  Truck, MapPin, Clock, Fuel, AlertTriangle, Settings, Satellite,
+  Truck, MapPin, Clock, AlertTriangle, Settings, Satellite,
   Map as MapIcon, ChevronRight, RefreshCw, Navigation, Shield, Zap,
   Route, FileCheck, X, ChevronDown, ChevronUp, Smartphone,
   Target, Loader2, Wifi, WifiOff, Sparkles,
@@ -22,7 +22,7 @@ import { escapeHtml } from "@/lib/html";
 import { CLEAN_AIR_ZONES, CAZ_CHECK_URL } from "@/lib/cleanAirZones";
 import DashboardLayout from "@/components/DashboardLayout";
 import { toast } from "sonner";
-import { useVehicles, useJobs, useDrivers, useRealtimeDriverLocations } from "@/hooks/useSupabaseData";
+import { useVehicles, useJobs, useRealtimeDriverLocations } from "@/hooks/useSupabaseData";
 import { liveVehicles, positionMarker } from "@/lib/livePosition";
 import { completedToday, vehiclesOnActiveJobs } from "@/lib/metrics";
 
@@ -51,24 +51,6 @@ export default function Dashboard() {
   const { vehicles, isLoading: vehiclesLoading, refetch: refetchVehicles } = useVehicles();
   const { jobs, isLoading: jobsLoading, refetch: refetchJobs } = useJobs();
   const { drivers: liveDrivers, isConnected: realtimeConnected } = useRealtimeDriverLocations();
-  const { drivers: allDrivers } = useDrivers();
-
-  // WTD compliance quick-check
-  const wtdAlerts = useMemo(() => {
-    const now = new Date();
-    const violations: string[] = [];
-    const warnings: string[] = [];
-    // Recorded hours only (see WTD page) — nothing is estimated here.
-    allDrivers.forEach((d) => {
-      if (d.status === "off_duty") return;
-      const todayH = Number(d.hours_today ?? 0);
-      const weekH = Number(d.hours_week ?? 0);
-      if (todayH > 10) violations.push(`${d.name}: daily limit exceeded`);
-      else if (todayH > 8) warnings.push(`${d.name}: ${(9 - todayH).toFixed(1)}h daily remaining`);
-      if (weekH > 56) violations.push(`${d.name}: weekly limit exceeded`);
-    });
-    return { violations, warnings, hasIssues: violations.length + warnings.length > 0 };
-  }, [allDrivers]);
 
   // Computed map markers
   const mapMarkers = useMemo<MapMarker[]>(() => {
@@ -110,7 +92,7 @@ export default function Dashboard() {
   }, [liveDrivers, vehicles, showCAZLayers]);
 
   // Stats
-  // Measured from jobs: vehicles.status and fuel_level are set by hand.
+  // Measured from jobs: vehicles.status is set by hand.
   const activeVehicleCount = vehiclesOnActiveJobs(jobs);
   const inProgressJobCount = jobs.filter((j) => j.status === "in_progress").length;
   const assignedJobCount = jobs.filter((j) => j.status === "assigned").length;
@@ -145,26 +127,6 @@ export default function Dashboard() {
   return (
     <DashboardLayout>
     <div className="min-h-full bg-terminal flex flex-col">
-      {/* WTD Compliance Banner */}
-      {wtdAlerts.violations.length > 0 && (
-        <Link href="/wtd">
-          <div className="bg-red-500/15 border-b border-red-500/30 px-4 py-2 flex items-center gap-3 cursor-pointer hover:bg-red-500/20 transition-colors">
-            <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
-            <span className="text-sm text-red-300 font-medium">WTD (recorded hours): {wtdAlerts.violations[0]}{wtdAlerts.violations.length > 1 ? ` (+${wtdAlerts.violations.length - 1} more)` : ""}</span>
-            <span className="ml-auto text-xs text-red-400 underline">View WTD →</span>
-          </div>
-        </Link>
-      )}
-      {wtdAlerts.violations.length === 0 && wtdAlerts.warnings.length > 0 && (
-        <Link href="/wtd">
-          <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 flex items-center gap-3 cursor-pointer hover:bg-amber-500/15 transition-colors">
-            <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
-            <span className="text-sm text-amber-300">Recorded hours: {wtdAlerts.warnings[0]}{wtdAlerts.warnings.length > 1 ? ` (+${wtdAlerts.warnings.length - 1} more drivers)` : ""}</span>
-            <span className="ml-auto text-xs text-amber-400 underline">View WTD →</span>
-          </div>
-        </Link>
-      )}
-
       <div className="flex flex-col lg:flex-row flex-1 lg:overflow-hidden">
       {/* LEFT SIDEBAR */}
       <aside className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-border bg-card/50 flex flex-col">
@@ -204,13 +166,6 @@ export default function Dashboard() {
                     {vehicle.make && <span>{vehicle.make} {vehicle.model || ""}</span>}
                     {vehicle.registration && <span className="font-mono text-primary/70">{vehicle.registration}</span>}
                   </div>
-                  {vehicle.fuel_level !== null && (
-                    <div className="mt-2 flex items-center gap-2">
-                      <Fuel className="w-3 h-3 text-muted-foreground" />
-                      <div className="flex-1 h-1.5 bg-muted rounded-full"><div className={`h-full rounded-full ${vehicle.fuel_level > 50 ? "bg-green-500" : vehicle.fuel_level > 20 ? "bg-amber-500" : "bg-red-500"}`} style={{ width: `${vehicle.fuel_level}%` }} /></div>
-                      <span className="text-xs font-mono" title="Entered on the vehicle record, not measured">{vehicle.fuel_level}% recorded</span>
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
@@ -294,7 +249,7 @@ export default function Dashboard() {
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div><p className="text-xs text-muted-foreground">Status</p><p className="font-medium">{vehicleMatch?.status || driverMatch?.status}</p></div>
                   {driverMatch && <div><p className="text-xs text-muted-foreground">Driver</p><p className="font-medium">{driverMatch.name}</p></div>}
-                  {vehicleMatch && <><div><p className="text-xs text-muted-foreground">Type</p><p className="font-mono">{vehicleMatch.type.toUpperCase()}</p></div><div><p className="text-xs text-muted-foreground">Fuel (recorded)</p><p className="font-mono">{vehicleMatch.fuel_level}%</p></div></>}
+                  {vehicleMatch && <><div><p className="text-xs text-muted-foreground">Type</p><p className="font-mono">{vehicleMatch.type.toUpperCase()}</p></div></>}
                   {driverMatch?.location_lat && <><div><p className="text-xs text-muted-foreground">Lat</p><p className="font-mono text-xs">{driverMatch.location_lat.toFixed(4)}°N</p></div><div><p className="text-xs text-muted-foreground">Lng</p><p className="font-mono text-xs">{Math.abs(driverMatch.location_lng ?? 0).toFixed(4)}°{(driverMatch.location_lng ?? 0) < 0 ? "W" : "E"}</p></div></>}
                 </div>
               </div>
@@ -318,7 +273,6 @@ export default function Dashboard() {
         <div className="space-y-4 flex-1">
           <div className="p-3 rounded-lg bg-muted/30"><div className="flex items-center gap-2 mb-1"><Truck className="w-4 h-4 text-primary" /><span className="text-xs text-muted-foreground">Vehicles on Active Jobs</span></div><p className="text-2xl font-mono font-bold text-cyan">{activeVehicleCount}/{vehicles.length}</p></div>
           <div className="p-3 rounded-lg bg-muted/30"><div className="flex items-center gap-2 mb-1"><Navigation className="w-4 h-4 text-primary" /><span className="text-xs text-muted-foreground">Jobs In Progress</span></div><p className="text-2xl font-mono font-bold text-cyan">{inProgressJobCount}</p><p className="text-xs text-muted-foreground mt-1">{assignedJobCount} assigned · {pendingJobCount} pending · {completedTodayCount} completed today</p></div>
-          <div className="p-3 rounded-lg bg-muted/30"><div className="flex items-center gap-2 mb-1"><Fuel className="w-4 h-4 text-primary" /><span className="text-xs text-muted-foreground">Recorded Fuel Level</span></div><p className="text-2xl font-mono font-bold text-cyan">{vehicles.length > 0 ? `${Math.round(vehicles.reduce((s, v) => s + (v.fuel_level ?? 0), 0) / vehicles.length)}%` : "—"}</p><p className="text-xs text-muted-foreground mt-1">Entered on the vehicle record, not measured</p></div>
           <button type="button" className="w-full text-left p-3 rounded-lg bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors border border-transparent hover:border-primary/30" onClick={() => setShowETAPanel(true)}>
             <div className="flex items-center justify-between mb-1"><div className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /><span className="text-xs text-muted-foreground">Upcoming ETAs</span></div><ChevronRight className="w-4 h-4 text-muted-foreground" /></div>
             <p className="text-xs text-primary mt-1">{upcomingEtas.length} job{upcomingEtas.length === 1 ? "" : "s"} with an ETA →</p>
