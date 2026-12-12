@@ -126,8 +126,8 @@ export default function Maintenance() {
 
   return (
     <DashboardLayout>
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="p-4 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-bold">Fleet Maintenance</h1>
             <p className="text-sm text-muted-foreground mt-1">Service scheduling and due-date alerts</p>
@@ -184,9 +184,13 @@ export default function Maintenance() {
           <div className="card-terminal p-12 text-center"><Wrench className="w-12 h-12 mx-auto mb-4 text-muted-foreground" /><h3 className="text-lg font-semibold mb-2">No maintenance records</h3><p className="text-muted-foreground mb-4">Schedule your first service to start tracking</p><Button onClick={() => setShowAddModal(true)}><Plus className="w-4 h-4 mr-2" />Schedule Service</Button></div>
         )}
 
+        {!isLoading && maintenance.length > 0 && filtered.length === 0 && (
+          <div className="card-terminal p-8 text-center text-sm text-muted-foreground">No maintenance records match your search or filters.</div>
+        )}
+
         {/* Table */}
         {!isLoading && filtered.length > 0 && (
-          <div className="card-terminal overflow-hidden">
+          <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
                 <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Vehicle</th>
@@ -212,7 +216,7 @@ export default function Maintenance() {
                     <td className="p-4"><span className={`text-xs px-2 py-1 rounded-full border ${statusColors[m.computedStatus] || statusColors.scheduled}`}>{m.computedStatus}</span></td>
                     <td className="p-4"><span className="font-mono text-sm">{m.cost ? `£${m.cost}` : "—"}</span></td>
                     <td className="p-4 text-right">
-                      {m.status !== "completed" && (
+                      {m.status !== "completed" && m.status !== "cancelled" && (
                         <Button variant="outline" size="sm" onClick={() => markComplete(m.id)}>
                           <Check className="w-3 h-3 mr-1" />Complete
                         </Button>
@@ -233,7 +237,7 @@ export default function Maintenance() {
               <div><Label>Vehicle *</Label>
                 <Select value={formData.vehicle_id} onValueChange={(v) => setFormData({ ...formData, vehicle_id: v })}>
                   <SelectTrigger className="mt-1.5 bg-muted/30"><SelectValue placeholder="Select vehicle" /></SelectTrigger>
-                  <SelectContent>{vehicles.map((v) => <SelectItem key={v.id} value={v.id.toString()}>{v.vehicle_id} — {v.make} {v.model}</SelectItem>)}</SelectContent>
+                  <SelectContent>{vehicles.map((v) => <SelectItem key={v.id} value={v.id.toString()}>{v.vehicle_id}{v.make || v.model ? `, ${[v.make, v.model].filter(Boolean).join(" ")}` : ""}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div><Label>Service Type</Label>

@@ -88,7 +88,7 @@ function checkRouteAlerts(waypoints: Waypoint[]): RouteAlert[] {
       if (dist < caz.radius) {
         alerts.push({
           type: "caz_zone", severity: "warning", lat: caz.lat, lng: caz.lng,
-          location: caz.name, details: "Stop is inside or near a charging zone — check your vehicle's status on GOV.UK",
+          location: caz.name, details: "Stop is inside or near a charging zone. Check your vehicle's status on GOV.UK",
         });
       }
     }
@@ -225,11 +225,15 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
       const sequence = nearestNeighbourTSP(waypoints);
       const ordered = sequence.map((i) => waypoints[i]);
 
-      // 2) Straight-line distance before optimization
-      let straightDist = 0;
-      for (let i = 0; i < waypoints.length - 1; i++) {
-        straightDist += haversine(waypoints[i].lat, waypoints[i].lng, waypoints[i + 1].lat, waypoints[i + 1].lng);
-      }
+      // 2) Estimated saving: straight-line length of the stops in the order
+      // they were entered versus in the optimised order. Comparing the road
+      // distance with a straight line would always show no saving.
+      const straightLength = (list: typeof waypoints) => {
+        let d = 0;
+        for (let i = 0; i < list.length - 1; i++) d += haversine(list[i].lat, list[i].lng, list[i + 1].lat, list[i + 1].lng);
+        return d;
+      };
+      const estimatedSaving = Math.max(0, straightLength(waypoints) - straightLength(ordered));
 
       // 3) TomTom HGV routing with retry logic for Navigator lock timeout
       let routeResult = null;
@@ -241,7 +245,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
           // Add delay before request to avoid lock conflicts
           if (retryCount > 0) {
             await new Promise(resolve => setTimeout(resolve, 1500 * (retryCount + 1)));
-            toast.info(`Retrying route optimization (attempt ${retryCount + 1}/${maxRetries})`);
+            toast.info(`Retrying route optimisation (attempt ${retryCount + 1}/${maxRetries})`);
           } else {
             // Initial small delay to ensure TomTom SDK is ready
             await new Promise(resolve => setTimeout(resolve, 300));
@@ -271,7 +275,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
       const alerts = checkRouteAlerts(ordered);
 
       if (routeResult) {
-        const distanceSaved = Math.max(0, straightDist - routeResult.distance);
+        const distanceSaved = estimatedSaving;
         const fuelSaved = (distanceSaved / 1609.34) * settings.hgv_litres_per_mile * settings.diesel_price_per_litre;
 
         setOptimized({
@@ -282,7 +286,9 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
         if (alerts.filter((a) => a.severity === "critical").length > 0) {
           toast.warning("Critical alerts on route!");
         }
-        toast.success(`Route optimized! ${(distanceSaved / 1609.34).toFixed(1)} miles saved`);
+        toast.success(distanceSaved > 160
+          ? `Route optimised: about ${(distanceSaved / 1609.34).toFixed(1)} miles shorter than the order you entered`
+          : "Route optimised");
       } else {
         // Fallback: use haversine estimates if TomTom API fails
         let totalDist = 0;
@@ -291,13 +297,13 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
         }
         setOptimized({
           sequence, totalDistance: totalDist, totalDuration: totalDist / 15, // ~15m/s avg
-          distanceSaved: Math.max(0, straightDist - totalDist), fuelSaved: 0, alerts, routePoints: [],
+          distanceSaved: estimatedSaving, fuelSaved: 0, alerts, routePoints: [],
         });
-        toast.success("Route optimized (estimated distances — TomTom API temporarily unavailable)");
+        toast.success("Route optimised with estimated distances (TomTom routing is temporarily unavailable)");
       }
     } catch (err) {
       console.error("[AIRoutePlanner] Optimize error:", err);
-      toast.error("Failed to optimize route. Please try again in a moment.");
+      toast.error("Failed to optimise the route. Please try again in a moment.");
     } finally { setIsOptimizing(false); }
   }, [waypoints, vehicleHeight, vehicleWeight, vehicleWidth, vehicleLength]);
 
@@ -307,7 +313,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
 
   const handleSaveJob = useCallback(async () => {
     if (!optimized || waypoints.length < 2 || !customerName.trim()) {
-      toast.error(!customerName.trim() ? "Enter a customer name" : "Optimize the route first");
+      toast.error(!customerName.trim() ? "Enter a customer name" : "Optimise the route first");
       return;
     }
     setIsSaving(true);
@@ -364,6 +370,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
     <>
       {/* Full-screen overlay */}
       <div
+        className="rp-shell"
         style={{
           position: "fixed",
           inset: 0,
@@ -376,6 +383,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
       >
         {/* ── LEFT PANEL ── */}
         <div
+          className="rp-left"
           style={{
             width: "380px",
             flexShrink: 0,
@@ -411,7 +419,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: "15px", fontWeight: 700, color: "#fff" }}>Route Planner</div>
               <div style={{ fontSize: "11.5px", color: "rgba(6,182,212,0.8)", marginTop: "1px" }}>
-                TomTom HGV · AI optimisation · Live map
+                TomTom HGV · Stop ordering · Live map
               </div>
             </div>
             <button
@@ -565,13 +573,13 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
             <div style={{ padding: "12px 16px", borderTop: "1px solid rgba(34,197,94,0.2)", background: "rgba(34,197,94,0.05)", flexShrink: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px" }}>
                 <Zap style={{ width: 14, height: 14, color: "#22c55e" }} />
-                <span style={{ fontSize: "12px", fontWeight: 600, color: "#22c55e" }}>Route Optimized!</span>
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "#22c55e" }}>Route optimised</span>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", textAlign: "center", marginBottom: "10px" }}>
                 {[
                   { label: "Distance", val: fmt.dist(optimized.totalDistance) },
                   { label: "Duration", val: fmt.time(optimized.totalDuration) },
-                  { label: "Fuel saved", val: `£${optimized.fuelSaved.toFixed(0)}` },
+                  { label: "Est. fuel saved", val: `£${optimized.fuelSaved.toFixed(0)}` },
                 ].map((s) => (
                   <div key={s.label} style={{ background: "rgba(34,197,94,0.08)", borderRadius: "7px", padding: "6px 4px" }}>
                     <p style={{ fontSize: "9.5px", color: "rgba(255,255,255,0.35)", marginBottom: "2px" }}>{s.label}</p>
@@ -631,8 +639,8 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
                 }}
               >
                 {isOptimizing
-                  ? <><Loader2 className="w-4 h-4 animate-spin" />Optimizing route...</>
-                  : <><Play className="w-4 h-4" />Optimize Route</>}
+                  ? <><Loader2 className="w-4 h-4 animate-spin" />Optimising route...</>
+                  : <><Play className="w-4 h-4" />Optimise Route</>}
               </button>
             ) : (
               <>
@@ -667,7 +675,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
         </div>
 
         {/* ── RIGHT PANEL — TomTom Map (full height) ── */}
-        <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+        <div className="rp-map" style={{ flex: 1, position: "relative", overflow: "hidden" }}>
           <TomTomMap
             style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
             initialCenter={{ lat: 52.5, lng: -1.5 }}
@@ -715,7 +723,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
 
           {/* Route summary bar bottom */}
           {optimized && (
-            <div style={{
+            <div className="rp-summary" style={{
               position: "absolute", bottom: 20, left: "50%", transform: "translateX(-50%)",
               background: "rgba(7,7,15,0.92)", backdropFilter: "blur(12px)",
               border: "1px solid rgba(34,197,94,0.25)", borderRadius: "12px",
@@ -736,7 +744,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
                   <div style={{ width: 1, height: 20, background: "rgba(255,255,255,0.1)" }} />
                   <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
                     <Zap style={{ width: 15, height: 15, color: "#22c55e" }} />
-                    <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#22c55e", fontSize: "14px" }}>-{fmt.dist(optimized.distanceSaved)} saved</span>
+                    <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#22c55e", fontSize: "14px" }}>about {fmt.dist(optimized.distanceSaved)} saved</span>
                   </div>
                 </>
               )}
@@ -758,6 +766,13 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
         @keyframes rp-in {
           from { opacity: 0; transform: scale(0.98); }
           to   { opacity: 1; transform: scale(1); }
+        }
+        /* Phones: stack the planner above the map instead of a 380px side panel. */
+        @media (max-width: 767px) {
+          .rp-shell { flex-direction: column !important; overflow-y: auto !important; }
+          .rp-left { width: 100% !important; border-right: none !important; border-bottom: 1px solid rgba(255,255,255,0.07); overflow: visible !important; }
+          .rp-map { flex: none !important; height: 60vh; min-height: 320px; }
+          .rp-summary { gap: 12px !important; padding: 10px 14px !important; max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: center; }
         }
       `}</style>
     </>

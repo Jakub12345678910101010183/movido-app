@@ -26,7 +26,7 @@ export function useRealtimeNotifications(enabled: boolean = true) {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "jobs" }, (payload) => {
         const job = payload.new as any;
         toast.info(`📦 New Job: ${job.reference}`, {
-          description: `${job.customer} — ${job.priority} priority`,
+          description: `${job.customer}, ${job.priority} priority`,
           duration: 5000,
         });
       })
@@ -39,7 +39,7 @@ export function useRealtimeNotifications(enabled: boolean = true) {
           if (job.status === "in_progress") {
             toast.success(`🚛 ${job.reference} started`, { description: "Driver picked up the load", duration: 4000 });
           } else if (job.status === "completed") {
-            toast.success(`✅ ${job.reference} delivered`, { description: `${job.customer} — delivery complete`, duration: 5000 });
+            toast.success(`✅ ${job.reference} delivered`, { description: `${job.customer}, delivery complete`, duration: 5000 });
           } else if (job.status === "assigned") {
             toast.info(`👤 ${job.reference} assigned`, { duration: 3000 });
           }
@@ -63,7 +63,7 @@ export function useRealtimeNotifications(enabled: boolean = true) {
           const emoji = driver.status === "on_duty" ? "🟢" :
             driver.status === "available" ? "🔵" :
             driver.status === "on_break" ? "🟡" : "⚫";
-          toast.info(`${emoji} ${driver.name} → ${driver.status.replace("_", " ")}`, { duration: 3000 });
+          toast.info(`${emoji} ${driver.name} → ${String(driver.status ?? "unknown").replace("_", " ")}`, { duration: 3000 });
         }
       })
       .subscribe();

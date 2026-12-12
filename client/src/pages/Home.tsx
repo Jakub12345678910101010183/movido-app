@@ -115,7 +115,7 @@ export default function Home() {
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-              <span className="text-foreground">Dispatch Center for </span>
+              <span className="text-foreground">Dispatch Centre for </span>
               <span className="text-cyan">Modern Logistics</span>
             </h1>
             
@@ -161,7 +161,7 @@ export default function Home() {
             <div>
               <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full border border-primary/30 bg-primary/5">
                 <Globe className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-primary">Dispatch Center</span>
+                <span className="text-sm font-medium text-primary">Dispatch Centre</span>
               </div>
               <h2 className="text-4xl font-bold mb-6">Your whole operation on one screen</h2>
               <p className="text-muted-foreground text-lg mb-8">
@@ -209,7 +209,7 @@ export default function Home() {
               <div className="absolute -inset-4 bg-primary/10 rounded-2xl blur-xl" aria-hidden="true" />
               <div className="relative card-terminal overflow-hidden shadow-2xl" aria-hidden="true">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                  <span className="text-sm font-semibold">Dispatch Center</span>
+                  <span className="text-sm font-semibold">Dispatch Centre</span>
                   <span className="flex items-center gap-1.5 text-xs text-green-500"><span className="w-1.5 h-1.5 rounded-full bg-green-500" />Live</span>
                 </div>
                 <div className="grid sm:grid-cols-[1fr_1.1fr]">

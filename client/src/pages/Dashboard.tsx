@@ -40,7 +40,6 @@ export default function Dashboard() {
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
   const [showETAPanel, setShowETAPanel] = useState(false);
   const [expandedJob, setExpandedJob] = useState<string | null>(null);
-  const [exportingRoute, setExportingRoute] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(() => new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/London", timeZoneName: "short" }));
 
   useEffect(() => {
@@ -85,7 +84,7 @@ export default function Dashboard() {
     if (showCAZLayers) {
       CLEAN_AIR_ZONES.forEach((c) => markers.push({
         id: c.id, lat: c.lat, lng: c.lng, type: "caz",
-        popup: `<strong>${escapeHtml(c.name)}</strong><br/>Charging zone — <a href="${CAZ_CHECK_URL}" target="_blank" rel="noopener noreferrer">check your vehicle</a>`,
+        popup: `<strong>${escapeHtml(c.name)}</strong><br/>Charging zone: <a href="${CAZ_CHECK_URL}" target="_blank" rel="noopener noreferrer">check your vehicle</a>`,
       }));
     }
 
@@ -110,11 +109,6 @@ export default function Dashboard() {
   }, [useMiles]);
 
   const formatDistance = (miles: number) => useMiles ? `${miles.toFixed(1)} mi` : `${milesToKm(miles).toFixed(1)} km`;
-
-  const handleExportToDriver = (ref: string) => {
-    setExportingRoute(ref);
-    setTimeout(() => { setExportingRoute(null); toast.success(`Route ${ref} sent to Movido Driver via TomTom Truck Navigation`); }, 1500);
-  };
 
   const getPODStatusBadge = (status: string | null) => {
     if (status === "signed" || status === "photo") return <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-500/20 text-green-500"><FileCheck className="w-3 h-3" />POD {status === "signed" ? "Signed" : "Photo"}</span>;
@@ -195,7 +189,7 @@ export default function Dashboard() {
                       <div className="flex items-center gap-2">{getPODStatusBadge(job.pod_status)}{expandedJob === job.reference ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}</div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-muted-foreground truncate flex-1">{job.customer} — {job.delivery_address || "No address"}</p>
+                      <p className="text-xs text-muted-foreground truncate flex-1">{job.customer}, {job.delivery_address || "No address"}</p>
                       <span className={`text-xs ml-2 ${getStatusColor(job.status)}`}>{getStatusLabel(job.status)}</span>
                     </div>
                     {job.eta && <p className="text-primary font-mono text-xs mt-1">ETA: {new Date(job.eta).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</p>}
@@ -207,8 +201,9 @@ export default function Dashboard() {
                         {job.delivery_address && <div className="flex items-center gap-2"><MapPin className="w-3 h-3 text-green-500" /><span className="text-muted-foreground">To:</span><span>{job.delivery_address}</span></div>}
                         <span className={`px-1.5 py-0.5 rounded text-xs font-mono ${job.priority === "urgent" ? "bg-red-500/20 text-red-500" : job.priority === "high" ? "bg-amber-500/20 text-amber-500" : "bg-muted text-muted-foreground"}`}>{job.priority.toUpperCase()}</span>
                       </div>
-                      <Button size="sm" variant="outline" className="w-full border-primary/30 hover:bg-primary/10" onClick={(e) => { e.stopPropagation(); handleExportToDriver(job.reference); }} disabled={exportingRoute === job.reference}>
-                        {exportingRoute === job.reference ? <><Loader2 className="w-3 h-3 mr-2 animate-spin" />Sending...</> : <><Smartphone className="w-3 h-3 mr-2" />Export to Movido Driver</>}
+                      <p className="text-xs text-muted-foreground mb-2">{job.driver_id ? "The assigned driver sees this job in the Movido driver screen." : "Assign a driver and the job appears on their Movido driver screen."}</p>
+                      <Button asChild size="sm" variant="outline" className="w-full border-primary/30 hover:bg-primary/10">
+                        <Link href={`/jobs?q=${encodeURIComponent(job.reference)}`}><Smartphone className="w-3 h-3 mr-2" />{job.driver_id ? "Open job" : "Open job to assign a driver"}</Link>
                       </Button>
                     </div>
                   )}
@@ -223,7 +218,7 @@ export default function Dashboard() {
       <main className="flex-1 flex flex-col min-w-0 min-h-[60vh] lg:min-h-0 order-first lg:order-none">
         <header className="min-h-14 py-2 border-b border-border bg-card/50 flex flex-wrap items-center justify-between gap-2 px-4">
           <div className="flex flex-wrap items-center gap-2 md:gap-4">
-            <h1 className="font-semibold">Dispatch Center</h1>
+            <h1 className="font-semibold">Dispatch Centre</h1>
             <span className="text-xs text-muted-foreground font-mono">{currentTime}</span>
             {realtimeConnected ? <span className="flex items-center gap-1 text-xs text-green-500"><Wifi className="w-3 h-3" /> Live</span> : <span className="flex items-center gap-1 text-xs text-amber-500" title="Instant updates unavailable; positions refresh every 20 seconds and lists every 30 seconds"><WifiOff className="w-3 h-3" /> Refreshing every 20–30 s</span>}
           </div>

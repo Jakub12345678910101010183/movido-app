@@ -1,10 +1,11 @@
 /**
- * Shown instead of a dispatch page when the signed-in account may not use the
- * dispatch centre.
+ * Shown instead of a page the signed-in account may not use: a dispatch page
+ * for a non office account, or the driver workspace for an office account
+ * (admin or dispatcher), which gets a pointer back to the dispatch centre.
  *
  * This screen deliberately reads nothing: no jobs, no drivers, no organization.
  * It renders a message from the role it is handed and offers sign-out. Keep it
- * that way — it is the fallback for accounts that must not see dispatch data.
+ * that way: it is the fallback for accounts that must not see dispatch data.
  *
  * The one action it offers is onboarding: a brand-new account that belongs to
  * no organisation can create its company through the create_organization RPC,
@@ -14,7 +15,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Link } from "wouter";
-import { Truck, ShieldAlert, Smartphone, Clock, Building2, Loader2 } from "lucide-react";
+import { Truck, ShieldAlert, Smartphone, Clock, Building2, Loader2, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +25,7 @@ import type { AppRole } from "@/contexts/AuthContext";
 
 type Props = { role: AppRole | null };
 
-const CONTENT: Record<"driver" | "pending" | "disabled" | "unknown", {
+const CONTENT: Record<"driver" | "office" | "pending" | "disabled" | "unknown", {
   icon: typeof Truck;
   title: string;
   body: string;
@@ -34,8 +35,15 @@ const CONTENT: Record<"driver" | "pending" | "disabled" | "unknown", {
     title: "Driver account",
     body:
       "Your account is active as a driver. The dispatch centre is for office " +
-      "staff — open the driver workspace to see your jobs, record each stop " +
+      "staff. Open the driver workspace to see your jobs, record each stop " +
       "and submit proof of delivery.",
+  },
+  office: {
+    icon: LayoutDashboard,
+    title: "This screen is for drivers",
+    body:
+      "The driver screen is for driver accounts. You are signed in as office " +
+      "staff, so open the dispatch centre instead.",
   },
   pending: {
     icon: Clock,
@@ -98,7 +106,7 @@ function CreateOrganization() {
         <p className="font-semibold text-sm">Setting up MOViDO for your company?</p>
       </div>
       <p className="text-xs text-muted-foreground">
-        Create your company to start a 14-day free trial for up to 5 vehicles — no card needed; choose a plan whenever you are ready.
+        Create your company to start a 14-day free trial for up to 5 vehicles. No card needed; choose a plan whenever you are ready.
         You will become its administrator. If you were invited as a driver, open the link in your invitation email instead.
       </p>
       <div className="space-y-1.5">
@@ -128,7 +136,12 @@ function CreateOrganization() {
 export default function NoDispatchAccess({ role }: Props) {
   const { signOut, profile } = useAuthContext();
   const canOnboard = role === "pending" && !profile?.organization_id;
-  const key = role === "driver" || role === "pending" || role === "disabled" ? role : "unknown";
+  const key =
+    role === "admin" || role === "dispatcher"
+      ? "office"
+      : role === "driver" || role === "pending" || role === "disabled"
+        ? role
+        : "unknown";
   const { icon: Icon, title, body } = CONTENT[key];
 
   return (
@@ -152,6 +165,12 @@ export default function NoDispatchAccess({ role }: Props) {
           </Button>
         )}
 
+        {key === "office" && (
+          <Button asChild className="w-full">
+            <Link href="/dashboard">Open the dispatch centre</Link>
+          </Button>
+        )}
+
         {key === "unknown" && (
           <Button className="w-full" onClick={() => window.location.reload()}>
             Try again
@@ -159,7 +178,7 @@ export default function NoDispatchAccess({ role }: Props) {
         )}
 
         <Button variant="outline" className="w-full" onClick={() => signOut()}>
-          Sign out
+          {key === "office" ? "Sign out to use a driver account" : "Sign out"}
         </Button>
       </div>
     </div>

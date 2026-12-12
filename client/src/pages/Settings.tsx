@@ -106,7 +106,7 @@ export default function Settings() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 max-w-3xl">
+      <div className="p-4 md:p-6 max-w-3xl">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-2xl font-bold">Settings</h1>
@@ -117,7 +117,7 @@ export default function Settings() {
 
         <div className="space-y-6">
           {/* User Profile (Supabase) */}
-          <section className="card-terminal p-6">
+          <section className="card-terminal p-4 md:p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <User className="w-5 h-5 text-primary" />
@@ -128,7 +128,7 @@ export default function Settings() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <Label>Email</Label>
                 <Input className="mt-1.5 bg-muted/30" value={user?.email || ""} disabled />
@@ -147,7 +147,7 @@ export default function Settings() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <Button
                 variant="outline"
                 size="sm"
@@ -182,14 +182,14 @@ export default function Settings() {
           </section>
 
           {/* Company Information */}
-          <section className="card-terminal p-6">
+          <section className="card-terminal p-4 md:p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Building className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <h2 className="font-semibold">Company Information</h2>
-                <p className="text-xs text-muted-foreground">Your organization details</p>
+                <p className="text-xs text-muted-foreground">Your organisation details</p>
               </div>
             </div>
 
@@ -197,13 +197,13 @@ export default function Settings() {
           </section>
 
           {/* Units & Localization */}
-          <section className="card-terminal p-6">
+          <section className="card-terminal p-4 md:p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Globe className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h2 className="font-semibold">Units & Localization</h2>
+                <h2 className="font-semibold">Units and localisation</h2>
                 <p className="text-xs text-muted-foreground">Regional preferences</p>
               </div>
             </div>
@@ -212,7 +212,7 @@ export default function Settings() {
               <div className="flex items-center justify-between p-4 rounded-lg bg-muted/30">
                 <div>
                   <p className="font-medium">Distance Unit</p>
-                  <p className="text-sm text-muted-foreground">Choose between miles and kilometers</p>
+                  <p className="text-sm text-muted-foreground">Choose between miles and kilometres</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`text-sm ${useMiles ? 'text-primary font-medium' : 'text-muted-foreground'}`}>Miles</span>
@@ -248,7 +248,7 @@ export default function Settings() {
           </section>
 
           {/* Map */}
-          <section className="card-terminal p-6">
+          <section className="card-terminal p-4 md:p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Map className="w-5 h-5 text-primary" />
@@ -274,7 +274,7 @@ export default function Settings() {
           </section>
 
           {/* Fuel Prices */}
-          <section className="card-terminal p-6">
+          <section className="card-terminal p-4 md:p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
                 <Fuel className="w-5 h-5 text-amber-500" />
@@ -306,14 +306,14 @@ export default function Settings() {
           </section>
 
           {/* Route planning */}
-          <section className="card-terminal p-6">
+          <section className="card-terminal p-4 md:p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Brain className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <h2 className="font-semibold">Route Planner</h2>
-                <p className="text-xs text-muted-foreground">Stop sequencing with live-traffic truck routing</p>
+                <p className="text-xs text-muted-foreground">Stop sequencing with live traffic truck routing</p>
               </div>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
@@ -480,7 +480,7 @@ function CompanyDetails({ canEdit }: { canEdit: boolean }) {
           <Input id="org-address" className="mt-1.5 bg-muted/30" value={form.address} onChange={set("address")} disabled={!canEdit} />
         </div>
       </div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-xs text-muted-foreground">
           <span className="capitalize">Plan: {plan}</span>
           {canEdit && !canManageBilling && <> · <Link href="/pricing" className="text-primary hover:underline">View plans and subscribe</Link></>}

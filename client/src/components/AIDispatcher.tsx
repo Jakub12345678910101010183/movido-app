@@ -29,6 +29,8 @@ import { useJobs, useDrivers, useVehicles } from "@/hooks/useSupabaseData";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { jobErrorMessage } from "@/lib/jobErrors";
+import { completedToday } from "@/lib/metrics";
+import { useLocation } from "wouter";
 
 interface AIMessage {
   id: string;
@@ -40,7 +42,7 @@ interface AIMessage {
 
 interface AIAction {
   label: string;
-  type: "assign_driver" | "update_status" | "send_alert" | "navigate";
+  type: "assign_driver" | "navigate";
   payload: Record<string, any>;
 }
 
@@ -51,6 +53,8 @@ interface AISuggestion {
   urgent?: boolean;
   command: string;
 }
+
+const JOB_REF_PATTERN = /JOB-\d{4}-\d{3,}/i;
 
 interface AIDispatcherProps {
   open: boolean;
@@ -64,7 +68,9 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
   const [isThinking, setIsThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const handleSendRef = useRef<((text?: string) => Promise<void>) | null>(null);
 
+  const [, navigate] = useLocation();
   const { jobs, refetch: refetchJobs } = useJobs();
   const { drivers } = useDrivers();
   const { vehicles } = useVehicles();
@@ -84,6 +90,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
   useEffect(() => {
     if (open && messages.length === 0) {
       const pending = jobs.filter((j) => j.status === "pending").length;
+      const exampleRef = jobs.find((j) => j.status === "pending")?.reference ?? jobs[0]?.reference ?? `JOB-${new Date().getFullYear()}-001`;
       const inProgress = jobs.filter((j) => j.status === "in_progress").length;
       const available = drivers.filter(
         (d) => d.status === "available" || d.status === "on_duty"
@@ -93,7 +100,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
         {
           id: "welcome",
           role: "assistant",
-          content: `Hi! Here's today's snapshot:\n\n• **${pending}** pending jobs awaiting assignment\n• **${inProgress}** jobs in progress\n• **${available}** drivers available\n• **${vehicles.length}** vehicles in fleet\n\nHow can I help? Try:\n— "Show unassigned jobs"\n— "Recommend driver for JOB-2026-001"\n— "Fleet status"\n— "Any delays?"`,
+          content: `Hi! Here's today's snapshot:\n\n• **${pending}** pending jobs awaiting assignment\n• **${inProgress}** jobs in progress\n• **${available}** drivers available\n• **${vehicles.length}** vehicles in fleet\n\nHow can I help? Try:\n• "Show unassigned jobs"\n• "Recommend driver for ${exampleRef}"\n• "Fleet status"\n• "Any delays?"`,
           timestamp: new Date(),
         },
       ]);
@@ -128,7 +135,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
     if (delayed.length > 0) {
       items.push({
         icon: <AlertTriangle className="w-3.5 h-3.5" />,
-        text: `Delay detected — ${delayed[0].reference || "active job"}`,
+        text: `Delay detected: ${delayed[0].reference || "active job"}`,
         badge: "Urgent",
         urgent: true,
         command: "Any delays?",
@@ -136,7 +143,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
     } else {
       items.push({
         icon: <AlertTriangle className="w-3.5 h-3.5" />,
-        text: "Check for delays & overdue deliveries",
+        text: "Check for delays and overdue deliveries",
         badge: "Check now",
         command: "Any delays?",
       });
@@ -153,6 +160,14 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
     async (text: string): Promise<AIMessage> => {
       const lower = text.toLowerCase();
       const now = new Date();
+      const findJobByRef = (ref: string) =>
+        jobs.find((j) => j.reference.toLowerCase() === ref.toLowerCase());
+      // References can be edited by hand, so also look for any known reference
+      // in the text (longest first, so JOB-2026-0010 beats JOB-2026-001).
+      const findJobInText = (t: string) =>
+        [...jobs]
+          .sort((a, b) => b.reference.length - a.reference.length)
+          .find((j) => j.reference && t.toLowerCase().includes(j.reference.toLowerCase()));
 
       // ---- UNASSIGNED JOBS ----
       if (
@@ -176,7 +191,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           .slice(0, 5)
           .map(
             (j) =>
-              `• **${j.reference}** — ${j.customer} → ${j.delivery_address || "No address"} (${j.priority})`
+              `• **${j.reference}**: ${j.customer} → ${j.delivery_address || "No address"} (${j.priority})`
           )
           .join("\n");
         return {
@@ -189,7 +204,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
               : ""
           }`,
           actions: unassigned.slice(0, 3).map((j) => ({
-            label: `Auto-assign ${j.reference}`,
+            label: `Suggest a driver for ${j.reference}`,
             type: "assign_driver" as const,
             payload: { jobId: j.id, jobRef: j.reference },
           })),
@@ -202,19 +217,17 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
         lower.includes("best driver") ||
         lower.includes("suggest driver")
       ) {
-        const jobRefMatch = text.match(/JOB-\d{4}-\d{3}/i);
+        const jobRefMatch = text.match(JOB_REF_PATTERN);
         const targetJob = jobRefMatch
-          ? jobs.find(
-              (j) => j.reference.toLowerCase() === jobRefMatch[0].toLowerCase()
-            )
-          : jobs.find((j) => j.status === "pending" && !j.driver_id);
+          ? findJobByRef(jobRefMatch[0])
+          : findJobInText(text) ?? jobs.find((j) => j.status === "pending" && !j.driver_id);
 
         if (!targetJob) {
           return {
             id: `ai-${Date.now()}`,
             role: "assistant",
             content:
-              "No matching job found. Please specify a job reference (e.g., JOB-2026-001).",
+              `No matching job found. Please give a job reference (e.g. ${jobs[0]?.reference ?? `JOB-${now.getFullYear()}-001`}).`,
             timestamp: now,
           };
         }
@@ -245,7 +258,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
         const recommendations = scored
           .map(
             (s, i) =>
-              `${i + 1}. **${s.driver.name}** — Hours today (manual entry): ${s.driver.hours_today || 0}h, Status: ${s.driver.status}, Score: ${s.score.toFixed(1)}`
+              `${i + 1}. **${s.driver.name}**: status ${String(s.driver.status ?? "unknown").replace("_", " ")}, hours today (manual entry) ${s.driver.hours_today || 0}h`
           )
           .join("\n");
 
@@ -269,7 +282,10 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
 
       // ---- ASSIGN DRIVER ----
       if (lower.includes("assign")) {
-        const jobRefMatch = text.match(/JOB-\d{4}-\d{3}/i);
+        const jobRefMatch = text.match(JOB_REF_PATTERN) ?? (() => {
+          const found = findJobInText(text);
+          return found ? [found.reference] : null;
+        })();
         const driverNameMatch = text.match(/to\s+(\w+)/i);
 
         if (!jobRefMatch) {
@@ -277,14 +293,12 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
             id: `ai-${Date.now()}`,
             role: "assistant",
             content:
-              "Please specify a job reference. Example: 'Assign JOB-2026-001 to John'",
+              `Please give a job reference. Example: 'Assign ${jobs[0]?.reference ?? `JOB-${now.getFullYear()}-001`} to John'`,
             timestamp: now,
           };
         }
 
-        const job = jobs.find(
-          (j) => j.reference.toLowerCase() === jobRefMatch[0].toLowerCase()
-        );
+        const job = findJobByRef(jobRefMatch[0]);
         if (!job) {
           return {
             id: `ai-${Date.now()}`,
@@ -369,7 +383,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
             const minsLate = Math.round(
               (now.getTime() - new Date(j.eta!).getTime()) / 60000
             );
-            return `• **${j.reference}** — ${j.customer}, ${formatDelay(minsLate)}`;
+            return `• **${j.reference}**: ${j.customer}, ${formatDelay(minsLate)}`;
           })
           .join("\n");
 
@@ -378,11 +392,11 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           role: "assistant",
           timestamp: now,
           content: `⚠️ Found **${delayed.length}** delayed delivery(s):\n\n${list}\n\nConsider contacting the drivers or notifying customers.`,
-          actions: delayed.slice(0, 2).map((j) => ({
-            label: `Send alert — ${j.reference}`,
-            type: "send_alert" as const,
-            payload: { jobId: j.id, jobRef: j.reference },
-          })),
+          actions: [{
+            label: "Message drivers in Messenger",
+            type: "navigate" as const,
+            payload: { path: "/messenger" },
+          }],
         };
       }
 
@@ -406,7 +420,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           id: `ai-${Date.now()}`,
           role: "assistant",
           timestamp: now,
-          content: `📊 **Fleet Status Summary**\n\n**Vehicles** (${vehicles.length} total)\n• Active: ${active}\n• Idle: ${idle}\n• In Maintenance: ${maint}\n\n**Drivers** (${drivers.length} total)\n• On Duty: ${onDuty}\n• Available: ${available}\n• Off Duty: ${drivers.length - onDuty - available}\n\n**Jobs**\n• Pending: ${jobs.filter((j) => j.status === "pending").length}\n• In Progress: ${jobs.filter((j) => j.status === "in_progress").length}\n• Completed Today: ${jobs.filter((j) => j.status === "completed").length}`,
+          content: `📊 **Fleet Status Summary**\n\n**Vehicles** (${vehicles.length} total)\n• Active: ${active}\n• Idle: ${idle}\n• In Maintenance: ${maint}\n\n**Drivers** (${drivers.length} total)\n• On Duty: ${onDuty}\n• Available: ${available}\n• Off Duty: ${drivers.length - onDuty - available}\n\n**Jobs**\n• Pending: ${jobs.filter((j) => j.status === "pending").length}\n• In Progress: ${jobs.filter((j) => j.status === "in_progress").length}\n• Completed Today: ${jobs.filter((j) => completedToday(j)).length}`,
         };
       }
 
@@ -416,7 +430,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           id: `ai-${Date.now()}`,
           role: "assistant",
           timestamp: now,
-          content: `**Available Commands:**\n\n• "Show unassigned jobs" — List pending jobs without drivers\n• "Recommend driver for JOB-2026-001" — Driver suggestions\n• "Assign JOB-2026-001 to John" — Direct assignment\n• "Any delays?" — Check overdue deliveries\n• "Fleet status" — Full overview\n• "How many drivers available?" — Quick count`,
+          content: `**Available Commands:**\n\n• "Show unassigned jobs": list pending jobs without drivers\n• "Recommend driver for JOB-${now.getFullYear()}-001": driver suggestions\n• "Assign JOB-${now.getFullYear()}-001 to John": direct assignment\n• "Any delays?": check overdue deliveries\n• "Fleet status": full overview\n• "How many drivers available?": quick count`,
         };
       }
 
@@ -437,7 +451,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
         id: `ai-${Date.now()}`,
         role: "assistant",
         timestamp: now,
-        content: `I understand you said: "${text}"\n\nI can help with:\n• Job assignment & recommendations\n• Delay detection\n• Fleet status overview\n\nType "help" for all commands.`,
+        content: `I understand you said: "${text}"\n\nI can help with:\n• Job assignment and recommendations\n• Delay detection\n• Fleet status overview\n\nType "help" for all commands.`,
       };
     },
     [jobs, drivers, vehicles, refetchJobs]
@@ -473,24 +487,16 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
             },
           ]);
         } else {
-          setInput(`Recommend driver for ${action.payload.jobRef}`);
+          void handleSendRef.current?.(`Recommend driver for ${action.payload.jobRef}`);
         }
       }
 
-      if (action.type === "send_alert") {
-        toast.warning(`Alert sent for ${action.payload.jobRef}`);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `action-${Date.now()}`,
-            role: "assistant",
-            content: `📢 Delay alert sent for **${action.payload.jobRef}**. Dispatch has been notified.`,
-            timestamp: new Date(),
-          },
-        ]);
+      if (action.type === "navigate" && typeof action.payload.path === "string") {
+        onClose();
+        navigate(action.payload.path);
       }
     },
-    [refetchJobs]
+    [refetchJobs, navigate, onClose]
   );
 
   // ============================================================
@@ -498,6 +504,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
   // ============================================================
 
   const handleSend = async (overrideText?: string) => {
+    if (isThinking) return;
     const text = overrideText || input.trim();
     if (!text) return;
     const userMsg: AIMessage = {
@@ -527,6 +534,9 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
       setIsThinking(false);
     }
   };
+
+  // executeAction is memoised above handleSend; reach the latest one via a ref.
+  handleSendRef.current = handleSend;
 
   // Render bold markdown helper
   const renderContent = (content: string) => {
@@ -724,7 +734,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                 Plan New Route
               </div>
               <div style={{ fontSize: "11px", color: "rgba(6,182,212,0.85)", marginTop: "1px" }}>
-                TomTom HGV routing · AI optimisation · Live map
+                TomTom HGV routing · Stop ordering · Live map
               </div>
             </div>
             <span
@@ -1098,7 +1108,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                   handleSend();
                 }
               }}
-              placeholder="e.g. assign JOB-2026-001 to Sam"
+              placeholder={`e.g. assign ${jobs[0]?.reference ?? "JOB-2026-001"} to Sam`}
               rows={1}
               style={{
                 flex: 1,

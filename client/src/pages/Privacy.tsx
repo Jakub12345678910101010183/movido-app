@@ -63,7 +63,7 @@ export default function Privacy() {
           <li><strong>Incidents, fuel logs and messages</strong> between dispatch and drivers.</li>
           <li><strong>Technical data:</strong> IP address, browser type and request logs kept by our hosting and database providers for security and troubleshooting.</li>
         </ul>
-        <p>We do not use advertising or third-party analytics trackers. The "Analytics" section of the app only summarises your own company's records.</p>
+        <p>We do not use advertising or third-party analytics trackers. The reports in the app only summarise your own company's records.</p>
       </Section>
 
       <Section title="4. Customer tracking links">
