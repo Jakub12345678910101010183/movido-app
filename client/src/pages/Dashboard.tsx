@@ -21,6 +21,7 @@ import { TomTomMap, type MapMarker } from "@/components/TomTomMap";
 import { escapeHtml } from "@/lib/html";
 import { CLEAN_AIR_ZONES, CAZ_CHECK_URL } from "@/lib/cleanAirZones";
 import DashboardLayout from "@/components/DashboardLayout";
+import { CriticalDefectBanner } from "@/components/CriticalDefectBanner";
 import { toast } from "sonner";
 import { useVehicles, useJobs, useDrivers, useRealtimeDriverLocations } from "@/hooks/useSupabaseData";
 import { liveVehicles, positionMarker } from "@/lib/livePosition";
@@ -145,6 +146,8 @@ export default function Dashboard() {
   return (
     <DashboardLayout>
     <div className="min-h-full bg-terminal flex flex-col">
+      {/* Movido Checks: unrectified safety critical defects */}
+      <CriticalDefectBanner />
       {/* WTD Compliance Banner */}
       {wtdAlerts.violations.length > 0 && (
         <Link href="/wtd">
