@@ -159,7 +159,7 @@ export default function VehicleChecks() {
           <div className="card-terminal p-12 text-center">
             <ClipboardCheck className="w-10 h-10 mx-auto mb-3 text-muted-foreground" />
             <p className="font-semibold">{filter === "all" ? "No vehicle checks yet" : "No defects to show"}</p>
-            <p className="text-sm text-muted-foreground mt-1">Drivers submit checks from the MOViDO Driver app or the web Driver workspace (Truck check).</p>
+            <p className="text-sm text-muted-foreground mt-1">Drivers submit checks from the driver screen on their phone (Truck check).</p>
           </div>
         ) : (
           <div className="space-y-3">
