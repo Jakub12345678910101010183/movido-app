@@ -4,15 +4,37 @@
   "installCommand": "npm install --legacy-peer-deps",
   "framework": "vite",
   "rewrites": [
-    { "source": "/:page(dashboard|fleet|drivers|jobs|routes|pod|messenger|alerts|analytics|reports|settings|team|maintenance|vehicle-checks|incidents|fuel-reports|document-scanner|wtd|driver|login|pricing|privacy|terms|reset-password|accept-invitation)", "destination": "/index.html" },
-    { "source": "/auth/callback", "destination": "/index.html" },
-    { "source": "/track/:token", "destination": "/index.html" }
+    {
+      "source": "/presentation",
+      "destination": "/presentation.html"
+    },
+    {
+      "source": "/:page(dashboard|fleet|drivers|jobs|routes|pod|messenger|alerts|analytics|reports|settings|team|maintenance|vehicle-checks|incidents|fuel-reports|document-scanner|wtd|driver|login|pricing|privacy|terms|reset-password|accept-invitation)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/track/:token",
+      "destination": "/index.html"
+    }
   ],
   "redirects": [
-    { "source": "/signup", "destination": "/login?mode=register", "permanent": false },
+    {
+      "source": "/signup",
+      "destination": "/login?mode=register",
+      "permanent": false
+    },
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "movidologistics.uk" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "movidologistics.uk"
+        }
+      ],
       "destination": "https://www.movidologistics.uk/$1",
       "permanent": true
     }
@@ -21,24 +43,42 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-XSS-Protection", "value": "1; mode=block" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://api.tomtom.com https://*.tomtom.com https://js.stripe.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://vercel.live; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.tomtom.com https://*.tomtom.com; font-src 'self' data: https://fonts.gstatic.com https://api.tomtom.com https://*.tomtom.com; img-src 'self' data: blob: https://*.supabase.co https://api.tomtom.com https://*.tomtom.com https://*.stripe.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.tomtom.com https://*.tomtom.com https://api.stripe.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://vercel.live; frame-src https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://vercel.live; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://api.tomtom.com https://*.tomtom.com https://js.stripe.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://vercel.live; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.tomtom.com https://*.tomtom.com; font-src 'self' data: https://fonts.gstatic.com https://api.tomtom.com https://*.tomtom.com; img-src 'self' data: blob: https://*.supabase.co https://api.tomtom.com https://*.tomtom.com https://*.stripe.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.tomtom.com https://*.tomtom.com https://api.stripe.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://vercel.live; frame-src https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://vercel.live; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+        }
       ]
     },
     {
       "source": "/images/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     }
   ],
   "crons": [
-        {
-                "path": "/api/keep-alive",
-                "schedule": "0 9 */5 * *"
-        }
+    {
+      "path": "/api/keep-alive",
+      "schedule": "0 9 */5 * *"
+    }
   ]
 }
