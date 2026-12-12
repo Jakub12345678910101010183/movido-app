@@ -1,14 +1,16 @@
 import { Link } from "wouter";
-import LegalPage, { Section, Todo } from "@/components/LegalPage";
+import LegalPage, { Section } from "@/components/LegalPage";
+import { PROVIDER, mailto } from "@/lib/provider";
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of Service" updated="22 October 2026">
+    <LegalPage title="Terms of Service" updated="12 December 2026">
       <Section title="1. About these terms">
         <p>
-          These terms apply to the MOViDO web application at movidologistics.uk ("the Service"), provided from
-          Northampton, United Kingdom, by <Todo>legal name of the provider (company or sole trader) and address</Todo>
-          ("we", "us"). By creating an account or using the Service on behalf of a company, you accept these terms for that
+          These terms apply to the MOViDO web application at movidologistics.uk ("the Service"), provided by
+          {" "}{PROVIDER.business}, a business run by {PROVIDER.owner} as a {PROVIDER.status}, based in
+          {" "}{PROVIDER.location} ("we", "us"). Website: <a className="text-primary hover:underline" href={PROVIDER.website} target="_blank" rel="noopener noreferrer">{PROVIDER.websiteLabel}</a>.
+          Email: <a className="text-primary hover:underline" href={mailto()}>{PROVIDER.email}</a>. By creating an account or using the Service on behalf of a company, you accept these terms for that
           company ("the Customer") and confirm you are authorised to do so. The Service is for business use only.
         </p>
       </Section>
@@ -17,7 +19,9 @@ export default function Terms() {
         <p>
           MOViDO lets a transport company manage vehicles, drivers and jobs with multiple stops, plan truck routes, follow
           drivers who share their location from the driver screen, collect proof of delivery, give customers tracking links,
-          and record incidents, fuel, maintenance and working hours. Features may change as the product develops.
+          record daily vehicle walkaround checks and defects, and record incidents, fuel, maintenance and working hours.
+          Drivers use the Service in their phone's web browser; native apps for Android and iPhone are coming soon and are
+          not yet available. Features may change as the product develops.
         </p>
         <ul>
           <li>
@@ -35,6 +39,11 @@ export default function Terms() {
           <li>
             <strong>Clean Air Zone</strong> markings are approximate. Check charges and compliance for your vehicles on GOV.UK.
           </li>
+          <li>
+            <strong>Vehicle checks</strong> help you record daily walkaround checks and report defects. You and your drivers
+            remain responsible for carrying out the checks properly, keeping the records your operator licence requires and
+            not using a vehicle with a defect that makes it unsafe or unroadworthy.
+          </li>
         </ul>
       </Section>
 
@@ -42,7 +51,7 @@ export default function Terms() {
         <ul>
           <li>Keep sign-in details confidential. You are responsible for activity under your company's accounts.</li>
           <li>Administrators control who has access, which roles they have, and can disable or remove users.</li>
-          <li>Tell us promptly at <a className="text-primary hover:underline" href="mailto:movidologistics@gmail.com">movidologistics@gmail.com</a> if you suspect unauthorised access.</li>
+          <li>Tell us promptly at <a className="text-primary hover:underline" href={mailto("Account security")}>{PROVIDER.email}</a> if you suspect unauthorised access.</li>
         </ul>
       </Section>
 
@@ -52,7 +61,7 @@ export default function Terms() {
           <li>
             Paid plans are charged per vehicle per month (or per year where offered) at the prices shown on the
             {" "}<Link href="/pricing" className="text-primary hover:underline">pricing page</Link> when you subscribe. Payments are
-            processed by Stripe. Prices exclude VAT unless stated: <Todo>VAT treatment</Todo>.
+            processed by Stripe.
           </li>
           <li>Subscriptions renew automatically until cancelled. To cancel, email us from the account owner's address; cancellation takes effect at the end of the billing period already paid for. We do not refund part-used periods, except where the law requires it.</li>
           <li>
@@ -68,8 +77,8 @@ export default function Terms() {
         <ul>
           <li>You own the data you enter. We use it only to provide the Service, as described in the <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.</li>
           <li>
-            You are responsible for having a lawful basis for the personal data you enter — in particular your drivers'
-            location — and for telling your drivers and customers how it is used.
+            You are responsible for having a lawful basis for the personal data you enter, in particular your drivers'
+            location, and for telling your drivers and customers how it is used.
           </li>
           <li>Only share customer tracking links with the person receiving the delivery.</li>
           <li>On request we will export your company's data in a common format (such as CSV) within 30 days, and delete it within 30 days of a written request after the agreement ends, except records we must keep by law (for example billing records).</li>
