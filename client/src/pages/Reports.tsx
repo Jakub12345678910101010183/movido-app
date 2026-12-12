@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import {
   FileText, Download, Plus, Loader2, Check, Clock, Trash2,
-  Truck, Users, Package, Wrench, BarChart3, RefreshCw,
+  Truck, Users, Package, Wrench, RefreshCw,
   ShieldAlert, Fuel, Shield,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,15 +29,14 @@ interface GeneratedReport {
 }
 
 const reportTypes = [
-  { value: "fleet", label: "Fleet Overview", icon: Truck, desc: "All vehicles with status, fuel, mileage" },
-  { value: "drivers", label: "Driver Performance", icon: Users, desc: "Completed jobs per driver, with recorded rating and hours" },
+  { value: "fleet", label: "Fleet Overview", icon: Truck, desc: "All vehicles with status and mileage" },
+  { value: "drivers", label: "Driver Performance", icon: Users, desc: "Completed jobs per driver, with manually entered hours" },
   { value: "jobs", label: "Jobs Summary", icon: Package, desc: "All jobs with status, POD, addresses" },
   { value: "maintenance", label: "Maintenance Log", icon: Wrench, desc: "Service history and upcoming work" },
   { value: "pod", label: "POD Status", icon: Check, desc: "Proof of delivery completion rates" },
-  { value: "fuel", label: "Fuel Analysis", icon: BarChart3, desc: "Fuel levels as recorded on vehicle records" },
   { value: "fuel_logs", label: "Fuel Logs", icon: Fuel, desc: "Driver fuel fill-ups with cost and litres" },
   { value: "incidents", label: "Incident Reports", icon: ShieldAlert, desc: "All incidents by type, status, driver" },
-  { value: "wtd", label: "WTD Summary", icon: Shield, desc: "Recorded working hours (no tachograph data)" },
+  { value: "wtd", label: "WTD Summary (manual hours)", icon: Shield, desc: "Hours typed in by hand; not tachograph data or a compliance record" },
 ];
 
 const typeColors: Record<string, string> = {
@@ -90,10 +89,10 @@ export default function Reports() {
 
     switch (selectedType) {
       case "fleet": {
-        const headers = ["Vehicle ID", "Make", "Model", "Registration", "Type", "Status (set manually)", "Fuel Level % (recorded)", "Mileage (recorded)", "Height (m)", "Weight (t)"];
+        const headers = ["Vehicle ID", "Make", "Model", "Registration", "Type", "Status (set manually)", "Mileage (manual entry)", "Height (m)", "Weight (t)"];
         const data = vehicles.map((v) => [
           v.vehicle_id, v.make || "", v.model || "", v.registration || "", v.type || "",
-          v.status, String(v.fuel_level || 0), String(v.mileage || 0),
+          v.status, String(v.mileage || 0),
           String(v.height || ""), String(v.weight || ""),
         ]);
         csvData = toCSV(headers, data);
@@ -101,13 +100,13 @@ export default function Reports() {
         break;
       }
       case "drivers": {
-        // Deliveries are counted from completed jobs; rating and hours are
-        // whatever was entered on the driver record (nothing measures them).
-        const headers = ["Name", "Email", "Phone", "License Type", "Status", "Rating (recorded)", "Hours Today (recorded)", "Hours Week (recorded)", "Completed Jobs"];
+        // Completed jobs are counted from the jobs table; hours are whatever
+        // was typed in on the driver record (nothing measures them).
+        const headers = ["Name", "Email", "Phone", "License Type", "Status", "Hours Today (manual entry)", "Hours Week (manual entry)", "Completed Jobs"];
         const completed = completedByDriver(jobs);
         const data = drivers.map((d) => [
           d.name, d.email || "", d.phone || "", d.license_type || "",
-          d.status, String(d.rating || 0), String(d.hours_today || 0),
+          d.status, String(d.hours_today || 0),
           String(d.hours_week || 0), String(completed.get(d.id) ?? 0),
         ]);
         csvData = toCSV(headers, data);
@@ -147,17 +146,6 @@ export default function Reports() {
           j.reference, j.customer, j.status, j.pod_status,
           j.delivery_address || "", j.pod_photo_url ? "Yes" : "No",
           j.pod_signature ? "Yes" : "No", j.pod_notes || "",
-        ]);
-        csvData = toCSV(headers, data);
-        rows = data.length;
-        break;
-      }
-      case "fuel": {
-        const headers = ["Vehicle ID", "Make", "Model", "Fuel Level % (recorded)", "Mileage (recorded)", "Status (set manually)", "Low Fuel Alert (recorded level)"];
-        const data = vehicles.map((v) => [
-          v.vehicle_id, v.make || "", v.model || "",
-          String(v.fuel_level || 0), String(v.mileage || 0),
-          v.status, (v.fuel_level || 0) < 20 ? "YES" : "No",
         ]);
         csvData = toCSV(headers, data);
         rows = data.length;
@@ -204,7 +192,7 @@ export default function Reports() {
         break;
       }
       case "wtd": {
-        const headers = ["Driver", "Status", "Today Drive (h, recorded)", "Week Drive (h, recorded)", "Remaining Daily (h)", "Remaining Weekly (h)", "Compliance", "Violations"];
+        const headers = ["Driver", "Status", "Today Drive (h, manual entry)", "Week Drive (h, manual entry)", "Remaining Daily (h)", "Remaining Weekly (h)", "Compliance", "Violations"];
         const data = drivers.map((d) => {
           // Recorded hours only; MOViDO has no tachograph feed.
           const todayH = Number(d.hours_today ?? 0);
