@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import Privacy from "@/pages/Privacy";
 import Terms from "@/pages/Terms";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider, RequireAuth } from "./contexts/AuthContext";
@@ -65,9 +65,7 @@ function Router() {
       <Route path="/drivers">
         <RequireAuth fallback={<Login />}><Drivers /></RequireAuth>
       </Route>
-      <Route path="/routes">
-        <RequireAuth fallback={<Login />}><Routes /></RequireAuth>
-      </Route>
+      <Route path="/routes"><Redirect to="/dashboard" /></Route>
       <Route path="/messenger">
         <RequireAuth fallback={<Login />}><Messenger /></RequireAuth>
       </Route>
@@ -80,12 +78,8 @@ function Router() {
       <Route path="/pod">
         <RequireAuth fallback={<Login />}><POD /></RequireAuth>
       </Route>
-      <Route path="/alerts">
-        <RequireAuth fallback={<Login />}><Alerts /></RequireAuth>
-      </Route>
-      <Route path="/analytics">
-        <RequireAuth fallback={<Login />}><Analytics /></RequireAuth>
-      </Route>
+      <Route path="/alerts"><Redirect to="/dashboard" /></Route>
+      <Route path="/analytics"><Redirect to="/dashboard" /></Route>
       <Route path="/reports">
         <RequireAuth fallback={<Login />}><Reports /></RequireAuth>
       </Route>
@@ -98,15 +92,9 @@ function Router() {
       <Route path="/incidents">
         <RequireAuth fallback={<Login />}><Incidents /></RequireAuth>
       </Route>
-      <Route path="/fuel-reports">
-        <RequireAuth fallback={<Login />}><FuelReports /></RequireAuth>
-      </Route>
-      <Route path="/document-scanner">
-        <RequireAuth fallback={<Login />}><DocumentScanner /></RequireAuth>
-      </Route>
-      <Route path="/wtd">
-        <RequireAuth fallback={<Login />}><WTD /></RequireAuth>
-      </Route>
+      <Route path="/fuel-reports"><Redirect to="/dashboard" /></Route>
+      <Route path="/document-scanner"><Redirect to="/dashboard" /></Route>
+      <Route path="/wtd"><Redirect to="/dashboard" /></Route>
 
       {/* Driver workspace: only role=driver; data access is enforced by RLS. */}
       <Route path="/driver">
