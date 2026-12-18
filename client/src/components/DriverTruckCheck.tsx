@@ -196,7 +196,7 @@ export function DriverTruckCheck({ orgId, driverId, vehicleId: assignedVehicleId
       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Movido Checks · DVSA daily walkaround</p>
+            <p className="text-xs tracking-wide text-muted-foreground">MOViDO Checks · DVSA daily walkaround</p>
             <p className="text-lg font-semibold font-mono">{vehicle ? `${vehicle.registration ?? vehicle.vehicle_id}` : `Vehicle #${vehicleId}`}</p>
           </div>
           <span className="text-xs rounded-full border border-border px-2 py-0.5 font-mono">{answered}/{DVSA_CHECKLIST.length}</span>
@@ -230,7 +230,7 @@ export function DriverTruckCheck({ orgId, driverId, vehicleId: assignedVehicleId
               <div key={item.key} className={`p-4 space-y-2 ${a?.status === "fail" ? (item.critical ? "bg-red-500/5" : "bg-amber-500/5") : ""}`}>
                 <div>
                   <p className="text-sm font-medium">
-                    {item.label}{item.critical && <span className="ml-1.5 text-[10px] uppercase tracking-wide text-red-500">critical</span>}
+                    {item.label}{item.critical && <span className="ml-1.5 text-[10px] tracking-wide text-red-500">critical</span>}
                   </p>
                   <p className="text-xs text-muted-foreground">{item.hint}</p>
                 </div>

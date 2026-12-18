@@ -27,14 +27,15 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { PROVIDER, mailto } from "@/lib/provider";
+import { PRICES, PRICING_FAQS, VAT_NOTE } from "@/content/marketing";
 import Footer from "@/components/Footer";
 
 const plans = [
   {
     name: "Starter",
     description: "Digital dispatch for small fleets",
-    price: 19,
-    annualPrice: 190, // live Stripe annual price, per vehicle per year
+    price: PRICES.starter.monthly,
+    annualPrice: PRICES.starter.annual, // live Stripe annual price, per vehicle per year
     icon: Truck,
     stripePriceMonthly: import.meta.env.VITE_STRIPE_PRICE_STARTER_MONTHLY as string,
     stripePriceAnnual: import.meta.env.VITE_STRIPE_PRICE_STARTER_ANNUAL as string,
@@ -51,8 +52,8 @@ const plans = [
   {
     name: "Professional",
     description: "Planning and reporting for growing operations",
-    price: 35,
-    annualPrice: 350, // live Stripe annual price, per vehicle per year
+    price: PRICES.professional.monthly,
+    annualPrice: PRICES.professional.annual, // live Stripe annual price, per vehicle per year
     icon: Zap,
     popular: true,
     stripePriceMonthly: import.meta.env.VITE_STRIPE_PRICE_PRO_MONTHLY as string,
@@ -87,28 +88,7 @@ function monthlyEquivalent(annual: number): string {
   return (annual / 12).toFixed(2);
 }
 
-const faqs = [
-  {
-    question: "How is pricing calculated?",
-    answer: "You pay for each vehicle on your subscription, monthly or annually. At checkout the quantity starts at the number of vehicles in your account, and you can adjust it. Drivers and office users are not limited. To add more vehicles later, contact us to increase the quantity on your subscription."
-  },
-  {
-    question: "Can I change plans later?",
-    answer: "Yes. Contact us and we will move your subscription to the plan you need."
-  },
-  {
-    question: "Is there a free trial?",
-    answer: "Yes. Every new company account gets a 14-day free trial with all features for up to 5 vehicles. No card is needed to start; you subscribe when you are ready."
-  },
-  {
-    question: "Does MOViDO handle daily vehicle checks?",
-    answer: "Yes, on every plan. Drivers complete a DVSA style walkaround check on their phone before they drive, add photos and notes for any defect and sign the check off. Safety critical defects are flagged to the office, and dispatch can view and print the record for your files. You remain responsible for acting on defects and keeping the records your operator licence requires."
-  },
-  {
-    question: "Do you support UK-specific requirements?",
-    answer: "MOViDO uses miles and UK time, calculates truck routes with TomTom using your vehicle's height and weight, marks UK Clean Air Zones, and lets you note driving hours per driver by hand. It is not a tachograph and does not replace your legal records."
-  },
-];
+const faqs = PRICING_FAQS;
 
 export default function Pricing() {
   const [isAnnual, setIsAnnual] = useState(false);
@@ -118,10 +98,7 @@ export default function Pricing() {
 
   // Stripe Checkout — redirects to Stripe-hosted payment page
   const handleCheckout = async (plan: typeof plans[0]) => {
-    if (!plan.price) {
-      window.location.href = mailto("Enterprise Plan Enquiry");
-      return;
-    }
+    if (!plan.price) return; // Enterprise uses a plain mailto link below
 
     // Require authentication before checkout
         if (!session) {
@@ -182,19 +159,23 @@ export default function Pricing() {
   const fuelSavingsPercent = fuelSavingPct / 100;
   const timeSavingsPercent = timeSavingPct / 100;
   
-  const monthlyFuelCost = fleetSize * avgMilesPerDay * fuelCostPerMile * 22; // 22 working days
-  const monthlyFuelSavings = monthlyFuelCost * fuelSavingsPercent;
-  
-  const monthlyDispatchCost = dispatchHoursPerDay * hourlyDispatchCost * 22;
-  const monthlyTimeSavings = monthlyDispatchCost * timeSavingsPercent;
-  
-  const subscriptionCost = fleetSize * 35; // Professional plan
+  const WORKING_DAYS = 22; // working days in a month, shown on the page
+  const monthlyFuelCost = fleetSize * avgMilesPerDay * fuelCostPerMile * WORKING_DAYS;
+  // Whole pounds first, so the yearly figure is exactly 12 times the monthly one shown.
+  const monthlyFuelSavings = Math.round(monthlyFuelCost * fuelSavingsPercent);
+
+  const monthlyDispatchCost = dispatchHoursPerDay * hourlyDispatchCost * WORKING_DAYS;
+  const monthlyTimeSavings = Math.round(monthlyDispatchCost * timeSavingsPercent);
+
+  // Professional plan, at the monthly price or the annual price spread over 12 months.
+  const proPerVehicleMonth = isAnnual ? PRICES.professional.annual / 12 : PRICES.professional.monthly;
+  const subscriptionCost = Math.round(fleetSize * proPerVehicleMonth);
   const netMonthlySavings = monthlyFuelSavings + monthlyTimeSavings - subscriptionCost;
   const annualSavings = netMonthlySavings * 12;
   const roi = subscriptionCost > 0 ? ((netMonthlySavings / subscriptionCost) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-terminal">
+    <div className="min-h-screen bg-terminal marketing">
       <Navbar />
       
       {/* Hero */}
@@ -208,14 +189,28 @@ export default function Pricing() {
             </div>
             <h1 className="text-5xl font-bold mb-4">Simple, Transparent Pricing</h1>
             <p className="text-xl text-muted-foreground mb-8">
-              Per vehicle, billed monthly or annually. Start with a 14-day free trial for up to 5 vehicles.
+              Per vehicle, billed monthly or annually. Start with a 14 day free trial for up to 5 vehicles. {VAT_NOTE}
             </p>
             
             {/* Billing Toggle */}
-            <div className="flex items-center justify-center gap-4 mt-8">
-              <span className={`text-sm ${!isAnnual ? 'text-foreground' : 'text-muted-foreground'}`}>Monthly</span>
-              <Switch checked={isAnnual} onCheckedChange={setIsAnnual} aria-label="Annual billing" />
-              <span className={`text-sm ${isAnnual ? 'text-foreground' : 'text-muted-foreground'}`}>Annual</span>
+            <div className="flex items-center justify-center gap-2 mt-8">
+              <button
+                type="button"
+                onClick={() => setIsAnnual(false)}
+                aria-pressed={!isAnnual}
+                className={`min-h-11 px-3 rounded-md text-sm ${!isAnnual ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                Monthly
+              </button>
+              <Switch checked={isAnnual} onCheckedChange={setIsAnnual} aria-label="Annual billing" className="h-6 w-11 [&>span]:size-5 [&>span]:data-[state=checked]:translate-x-5" />
+              <button
+                type="button"
+                onClick={() => setIsAnnual(true)}
+                aria-pressed={isAnnual}
+                className={`min-h-11 px-3 rounded-md text-sm ${isAnnual ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                Annual <span className="text-primary">(2 months free)</span>
+              </button>
             </div>
           </div>
         </div>
@@ -234,7 +229,7 @@ export default function Pricing() {
               >
                 {plan.popular && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-medium rounded-full">
-                    BEST VALUE
+                    Most complete
                   </div>
                 )}
                 
@@ -251,14 +246,14 @@ export default function Pricing() {
                       <span className="text-4xl font-bold font-mono text-cyan">£{plan.annualPrice}</span>
                       <span className="text-muted-foreground">/ vehicle / year</span>
                       <p className="text-xs text-muted-foreground mt-1">
-                        £{plan.annualPrice} billed annually · £{monthlyEquivalent(plan.annualPrice)}/month equivalent
+                        £{plan.annualPrice} billed annually · £{monthlyEquivalent(plan.annualPrice)}/month equivalent · {VAT_NOTE}
                       </p>
                     </>
                   ) : plan.price ? (
                     <>
                       <span className="text-4xl font-bold font-mono text-cyan">£{plan.price}</span>
                       <span className="text-muted-foreground">/ vehicle / month</span>
-                      <p className="text-xs text-muted-foreground mt-1">Billed monthly</p>
+                      <p className="text-xs text-muted-foreground mt-1">Billed monthly · {VAT_NOTE}</p>
                     </>
                   ) : (
                     <>
@@ -268,14 +263,21 @@ export default function Pricing() {
                   )}
                 </div>
                 
-                <Button 
-                  className={`w-full mb-6 cursor-pointer ${plan.popular ? 'glow-cyan-sm' : ''}`}
-                  variant={plan.popular ? 'default' : 'outline'}
-        onClick={(e) => { e.preventDefault(); handleCheckout(plan); }}                  disabled={loadingPlan === plan.name}
-                
-                          type="button">
-                  {loadingPlan === plan.name ? 'Redirecting...' : plan.price ? 'Get Started' : 'Contact Sales'}
-                </Button>
+                {plan.price ? (
+                  <Button
+                    className={`w-full mb-6 cursor-pointer ${plan.popular ? 'glow-cyan-sm' : ''}`}
+                    variant={plan.popular ? 'default' : 'outline'}
+                    onClick={(e) => { e.preventDefault(); handleCheckout(plan); }}
+                    disabled={loadingPlan === plan.name}
+                    type="button"
+                  >
+                    {loadingPlan === plan.name ? 'Redirecting...' : 'Get Started'}
+                  </Button>
+                ) : (
+                  <Button asChild className="w-full mb-6" variant="outline">
+                    <a href={mailto("MOViDO Enterprise enquiry")}>Contact Sales</a>
+                  </Button>
+                )}
                 
                 <ul className="space-y-3">
                   {plan.features.map((feature, i) => (
@@ -405,7 +407,8 @@ export default function Pricing() {
             {/* Results */}
             <div className="space-y-6">
               <div className="card-terminal p-6">
-                <h3 className="font-semibold text-lg mb-6">Illustrative monthly figures</h3>
+                <h3 className="font-semibold text-lg mb-2">Illustrative monthly figures</h3>
+                <p className="text-sm text-muted-foreground mb-6">Based on 22 working days a month{isAnnual ? " and the annual Professional price" : ""}.</p>
                 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between p-4 rounded-lg bg-muted/30">
@@ -416,7 +419,7 @@ export default function Pricing() {
                         <p className="text-xs text-muted-foreground">{fuelSavingPct}% of fuel cost (your estimate)</p>
                       </div>
                     </div>
-                    <span className="font-mono text-lg text-green-500">+£{monthlyFuelSavings.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span>
+                    <span className="font-mono text-lg text-green-500 whitespace-nowrap">+£{monthlyFuelSavings.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span>
                   </div>
 
                   <div className="flex items-center justify-between p-4 rounded-lg bg-muted/30">
@@ -427,7 +430,7 @@ export default function Pricing() {
                         <p className="text-xs text-muted-foreground">{timeSavingPct}% of planning time (your estimate)</p>
                       </div>
                     </div>
-                    <span className="font-mono text-lg text-green-500">+£{monthlyTimeSavings.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span>
+                    <span className="font-mono text-lg text-green-500 whitespace-nowrap">+£{monthlyTimeSavings.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span>
                   </div>
 
                   <div className="flex items-center justify-between p-4 rounded-lg bg-muted/30">
@@ -435,10 +438,14 @@ export default function Pricing() {
                       <PoundSterling className="w-5 h-5 text-primary" />
                       <div>
                         <p className="font-medium">Subscription Cost</p>
-                        <p className="text-xs text-muted-foreground">Professional plan @ £35/vehicle</p>
+                        <p className="text-xs text-muted-foreground">
+                          {isAnnual
+                            ? `Professional plan, annual: £${monthlyEquivalent(PRICES.professional.annual)} per vehicle a month`
+                            : `Professional plan: £${PRICES.professional.monthly} per vehicle a month`}
+                        </p>
                       </div>
                     </div>
-                    <span className="font-mono text-lg text-red-400">-£{subscriptionCost.toLocaleString('en-GB')}</span>
+                    <span className="font-mono text-lg text-red-400 whitespace-nowrap">-£{subscriptionCost.toLocaleString('en-GB')}</span>
                   </div>
                 </div>
               </div>
@@ -447,7 +454,7 @@ export default function Pricing() {
                 <div className="flex items-center gap-4">
                   <TrendingUp className={`w-10 h-10 ${netMonthlySavings > 0 ? 'text-green-500' : 'text-red-400'}`} />
                   <div>
-                    <p className="text-sm text-muted-foreground">Net Monthly Savings</p>
+                    <p className="text-sm text-muted-foreground">Net saving per month</p>
                     <p className={`text-3xl font-bold font-mono ${netMonthlySavings > 0 ? 'text-green-500' : 'text-red-400'}`}>
                       £{netMonthlySavings.toLocaleString('en-GB', { maximumFractionDigits: 0 })}
                     </p>
@@ -456,7 +463,7 @@ export default function Pricing() {
                 
                 <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-border">
                   <div>
-                    <p className="text-xs text-muted-foreground">Annual Savings</p>
+                    <p className="text-xs text-muted-foreground">Net saving per year</p>
                     <p className="text-xl font-mono font-bold text-cyan">
                       £{annualSavings.toLocaleString('en-GB', { maximumFractionDigits: 0 })}
                     </p>
@@ -498,7 +505,7 @@ export default function Pricing() {
       <section className="py-24 bg-card/30">
         <div className="container">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">About Movido</h2>
+            <h2 className="text-3xl font-bold mb-4">About MOViDO</h2>
             <p className="text-muted-foreground">Dispatch software for UK transport operators</p>
           </div>
           
@@ -509,7 +516,7 @@ export default function Pricing() {
               </div>
               <h3 className="font-semibold mb-2">UK-Based Operations</h3>
               <p className="text-sm text-muted-foreground">
-                MOViDO is based in Northampton and built around how UK transport offices work: jobs, drivers, vehicles, proof of delivery and working-time hours in one place.
+                MOViDO is based in Northampton and built around how UK transport offices work: jobs, drivers, vehicles, proof of delivery and the driving hours you record by hand, in one place.
               </p>
             </div>
             
@@ -569,8 +576,8 @@ export default function Pricing() {
                   Start Free Trial
                   </Link>
                 </Button>
-              <Button size="lg" variant="outline" onClick={() => window.location.href = mailto("Sales Enquiry")}>
-                Contact Sales
+              <Button asChild size="lg" variant="outline">
+                <a href={mailto("MOViDO sales enquiry")}>Contact Sales</a>
               </Button>
             </div>
           </div>

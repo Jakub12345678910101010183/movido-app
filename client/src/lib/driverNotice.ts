@@ -39,7 +39,7 @@ export async function sendDriverNotice(
   input: { senderId: string; recipient: string | "broadcast"; type: NoticeType; text: string },
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!input.text.trim()) return { ok: false, message: "Please enter a message" };
-  if (!input.recipient) return { ok: false, message: "This driver has not set up the Movido Driver app yet" };
+  if (!input.recipient) return { ok: false, message: "This driver has not set up their MOViDO driver screen yet" };
   const { error } = await client.from("messages").insert({
     sender_id: input.senderId,
     recipient_id: input.recipient,

@@ -118,17 +118,17 @@ export default function Login() {
       {/* Left panel — branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-card/30 border-r border-border flex-col justify-center items-center p-12">
         <div className="max-w-md space-y-8">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+          <Link href="/" className="flex items-center gap-3 w-fit" aria-label="MOViDO home">
+            <span className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
               <Truck className="w-6 h-6 text-primary" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight">MOVIDO</span>
-          </div>
+            </span>
+            <span className="text-2xl font-bold tracking-tight">MOViDO</span>
+          </Link>
 
-          <h1 className="text-4xl font-bold leading-tight">
+          <p className="text-4xl font-bold leading-tight">
             Dispatch Centre for{" "}
             <span className="text-primary">Modern Logistics</span>
-          </h1>
+          </p>
 
           <p className="text-muted-foreground text-lg leading-relaxed">
             Plan jobs, dispatch drivers, follow them live on the map and
@@ -163,27 +163,27 @@ export default function Login() {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm space-y-8">
           {/* Mobile logo */}
-          <div className="lg:hidden flex items-center gap-3 justify-center">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+          <Link href="/" className="lg:hidden flex items-center gap-3 justify-center w-fit mx-auto" aria-label="MOViDO home">
+            <span className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
               <Truck className="w-5 h-5 text-primary" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">MOVIDO</span>
-          </div>
+            </span>
+            <span className="text-xl font-bold tracking-tight">MOViDO</span>
+          </Link>
 
           <div className="space-y-2 text-center lg:text-left">
-            <h2 className="text-2xl font-bold">
+            <h1 className="text-2xl font-bold">
               {mode === "login"
-                ? "Sign in"
+                ? "Sign in to MOViDO"
                 : mode === "forgot"
                 ? "Reset your password"
-                : "Create account"}
-            </h2>
+                : "Create your MOViDO account"}
+            </h1>
             <p className="text-sm text-muted-foreground">
               {mode === "login"
                 ? "Enter your credentials to access the Dispatch Centre"
                 : mode === "forgot"
                 ? "Enter the email address for your account and we will send a link to set a new password"
-                : "Set up your Movido account"}
+                : "Set up your MOViDO account"}
             </p>
           </div>
 
@@ -310,6 +310,12 @@ export default function Login() {
               </button>
             )}
           </div>
+
+          <nav aria-label="Legal" className="flex justify-center gap-4 text-sm">
+            <Link href="/" className="py-2 text-muted-foreground hover:text-foreground">Home</Link>
+            <Link href="/privacy" className="py-2 text-muted-foreground hover:text-foreground">Privacy Policy</Link>
+            <Link href="/terms" className="py-2 text-muted-foreground hover:text-foreground">Terms</Link>
+          </nav>
         </div>
       </div>
     </div>

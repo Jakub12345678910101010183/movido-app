@@ -201,7 +201,7 @@ export default function Dashboard() {
                         {job.delivery_address && <div className="flex items-center gap-2"><MapPin className="w-3 h-3 text-green-500" /><span className="text-muted-foreground">To:</span><span>{job.delivery_address}</span></div>}
                         <span className={`px-1.5 py-0.5 rounded text-xs font-mono ${job.priority === "urgent" ? "bg-red-500/20 text-red-500" : job.priority === "high" ? "bg-amber-500/20 text-amber-500" : "bg-muted text-muted-foreground"}`}>{job.priority.toUpperCase()}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground mb-2">{job.driver_id ? "The assigned driver sees this job in the Movido driver screen." : "Assign a driver and the job appears on their Movido driver screen."}</p>
+                      <p className="text-xs text-muted-foreground mb-2">{job.driver_id ? "The assigned driver sees this job in the MOViDO driver screen." : "Assign a driver and the job appears on their MOViDO driver screen."}</p>
                       <Button asChild size="sm" variant="outline" className="w-full border-primary/30 hover:bg-primary/10">
                         <Link href={`/jobs?q=${encodeURIComponent(job.reference)}`}><Smartphone className="w-3 h-3 mr-2" />{job.driver_id ? "Open job" : "Open job to assign a driver"}</Link>
                       </Button>

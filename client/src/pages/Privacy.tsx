@@ -4,7 +4,7 @@ import { PROVIDER, mailto } from "@/lib/provider";
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="12 December 2026">
+    <LegalPage title="Privacy Policy" updated="18 December 2026">
       <Section title="1. Who we are">
         <p>
           MOViDO is dispatch software provided by <strong>{PROVIDER.business}</strong>, a business run by
@@ -89,7 +89,7 @@ export default function Privacy() {
           <li><strong>TomTom</strong>: maps, traffic, address lookup and truck routing. Addresses and coordinates of stops are sent to TomTom to calculate routes.</li>
           <li><strong>Resend</strong>: sending driver invitation emails.</li>
           <li><strong>Google Fonts</strong>, <strong>cdnjs (Cloudflare)</strong>, <strong>jsDelivr</strong> and <strong>tessdata.projectnaptha.com</strong>: fonts, the text recognition library and its language data are downloaded by your browser from these services, which receive your IP address. Your scanned images are not sent to them.</li>
-          <li><strong>Expo push service</strong>: only once the native driver apps launch, and only for drivers who turn notifications on.</li>
+          <li><strong>Expo push service</strong>: not in use today. It would only be used if push notifications are added to the driver screen (movidologistics.uk/driver), and only for drivers who turn them on.</li>
         </ul>
         <p>
           Some providers may process data outside the UK, mainly in the European Economic Area and the United States. Where they do, we rely on the safeguards UK law allows: UK adequacy regulations (including the UK Extension to the EU and US Data Privacy Framework, where the provider is certified) or the UK International Data Transfer Addendum to the providers' standard contractual clauses.

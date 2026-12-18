@@ -84,7 +84,7 @@ export default function AuthCallback() {
             <div>
               <h2 className="text-xl font-bold text-green-400">Email Confirmed!</h2>
               <p className="text-muted-foreground text-sm mt-2">
-                Welcome to Movido. Redirecting to your Dispatch Centre…
+                Welcome to MOViDO. Redirecting to your Dispatch Centre…
               </p>
             </div>
           </>

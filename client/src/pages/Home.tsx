@@ -41,7 +41,7 @@ const stats = [
   { value: "0", label: "Apps to install" },
 ];
 
-const features = [
+const features: Array<{ icon: typeof MapPin; title: string; description: string; plan?: string; href?: string; linkLabel?: string }> = [
   {
     icon: MapPin,
     title: "Live Driver Tracking",
@@ -50,17 +50,23 @@ const features = [
   {
     icon: Zap,
     title: "Route Planner",
-    description: "Orders your stops for the shortest drive, then calculates a truck route with TomTom using live traffic and your vehicle's height and weight."
+    description: "Orders your stops for the shortest drive, then calculates a truck route with TomTom using live traffic and your vehicle's height and weight.",
+    plan: "Professional plan",
+    href: "/features/route-planner",
+    linkLabel: "More about the route planner",
   },
   {
     icon: Shield,
     title: "Arrival & Departure Detection",
-    description: "MOViDO records when a driver arrives at or leaves a pickup, stop or delivery point, using the positions their phone reports."
+    description: "MOViDO records when a driver arrives at or leaves a pickup, stop or delivery point, using the positions their phone reports.",
+    plan: "Professional plan",
   },
   {
     icon: Clock,
     title: "Customer Tracking Links",
-    description: "Every job gets a private tracking link. Your customer sees the delivery status and driver position, never the driver's phone number."
+    description: "Every job gets a private tracking link. Your customer sees the delivery status and driver position, never the driver's phone number.",
+    href: "/features/customer-tracking",
+    linkLabel: "More about tracking links",
   },
   {
     icon: Bell,
@@ -70,7 +76,9 @@ const features = [
   {
     icon: FileCheck,
     title: "Digital POD",
-    description: "Drivers capture a photo, the recipient's signature and name. Stored privately for your company and viewable by dispatch."
+    description: "Drivers capture a photo, the recipient's signature and name. Stored privately for your company and viewable by dispatch.",
+    href: "/features/proof-of-delivery",
+    linkLabel: "More about proof of delivery",
   },
 ];
 
@@ -94,7 +102,7 @@ const steps = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-terminal">
+    <div className="min-h-screen bg-terminal marketing">
       <Navbar />
       
       {/* Hero Section with Background Image */}
@@ -111,12 +119,12 @@ export default function Home() {
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-sm">
               <Zap className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Dispatch software for UK haulage</span>
+              <span className="text-sm font-medium text-primary">Dispatch Centre for Modern Logistics</span>
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-              <span className="text-foreground">Dispatch Centre for </span>
-              <span className="text-cyan">Modern Logistics</span>
+              <span className="text-foreground">HGV dispatch software </span>
+              <span className="text-cyan">for UK hauliers</span>
             </h1>
             
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
@@ -183,7 +191,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="font-medium">Truck routing</p>
-                    <p className="text-sm text-muted-foreground">TomTom truck routes using vehicle height and weight, with UK Clean Air Zones marked</p>
+                    <p className="text-sm text-muted-foreground">TomTom truck routes using vehicle height and weight, with clean air and low emission zones in England marked</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -198,7 +206,7 @@ export default function Home() {
               </ul>
               <div className="mt-8">
                 <Button asChild className="glow-cyan-sm group">
-                    <Link href="/pricing">
+                    <Link href="/login?mode=register">
                     Start your free trial
                     <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                     </Link>
@@ -269,7 +277,16 @@ export default function Home() {
                   <feature.icon className="w-6 h-6 text-primary" />
                 </div>
                 <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
+                {feature.plan && (
+                  <p className="inline-block mb-2 px-2 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-xs font-medium text-primary">{feature.plan}</p>
+                )}
                 <p className="text-muted-foreground text-sm leading-relaxed">{feature.description}</p>
+                {feature.href && (
+                  <Link href={feature.href} className="inline-flex items-center gap-1 mt-3 py-1 text-sm font-medium text-primary hover:underline">
+                    {feature.linkLabel}
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                )}
               </div>
             ))}
           </div>
@@ -310,6 +327,10 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              <Link href="/features/vehicle-checks" className="inline-flex items-center gap-1 mt-6 py-1 text-sm font-medium text-primary hover:underline">
+                More about vehicle checks
+                <ChevronRight className="w-4 h-4" />
+              </Link>
             </div>
             <figure className="relative">
               <div className="absolute -inset-4 bg-primary/10 rounded-2xl blur-xl" aria-hidden="true" />
@@ -360,13 +381,14 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: 'url(/images/truck-route.jpg)' }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/60 to-transparent" />
+        {/* Solid tint on small screens so the text never sits on the bright part of the photo */}
+        <div className="absolute inset-0 bg-background/85 md:bg-transparent md:bg-gradient-to-r md:from-background/90 md:via-background/60 md:to-transparent" />
         
         <div className="container relative">
           <div className="max-w-xl">
             <h2 className="text-4xl font-bold mb-6">Built for British Roads</h2>
-            <p className="text-muted-foreground text-lg mb-8">
-              Based in Northampton, MOViDO is built for UK operators: miles by default, UK time, truck routing through TomTom with your vehicle's height and weight, UK Clean Air Zones marked on the map, daily walkaround checks with defect reporting, and working-time hours recorded per driver.
+            <p className="text-foreground/85 text-lg mb-8">
+              Based in Northampton, MOViDO is built for UK operators: miles by default, UK time, truck routing through TomTom with your vehicle's height and weight, clean air and low emission zones in England marked on the map, daily walkaround checks with defect reporting, and the driving hours you record by hand for each driver.
             </p>
             <div className="grid grid-cols-2 gap-4">
               <div className="card-terminal p-4">
@@ -375,7 +397,7 @@ export default function Home() {
               </div>
               <div className="card-terminal p-4">
                 <p className="text-2xl font-mono font-bold text-cyan">8</p>
-                <p className="text-sm text-muted-foreground">UK Clean Air Zones marked</p>
+                <p className="text-sm text-muted-foreground">Clean air and low emission zones in England marked</p>
               </div>
             </div>
           </div>
@@ -386,7 +408,7 @@ export default function Home() {
       <section className="py-24 bg-card/30" id="how-it-works">
         <div className="container">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold mb-4">How Movido Works</h2>
+            <h2 className="text-4xl font-bold mb-4">How MOViDO Works</h2>
             <p className="text-muted-foreground text-lg">From sign-up to your first delivery</p>
           </div>
           
@@ -481,7 +503,7 @@ export default function Home() {
                   <div className="pt-10 px-4 pb-4 h-full flex flex-col bg-[#0a0a0f]">
                     {/* Top bar */}
                     <div className="flex items-center justify-between mb-4">
-                      <span className="text-[10px] text-[#00FFD4] font-mono">MOVIDO</span>
+                      <span className="text-[10px] text-[#00FFD4] font-mono">MOViDO</span>
                       <div className="flex gap-1">
                         <div className="w-2 h-2 rounded-full bg-[#22C55E]" />
                         <div className="w-2 h-2 rounded-full bg-[#00FFD4]" />
@@ -490,7 +512,7 @@ export default function Home() {
 
                     {/* Job card */}
                     <div className="bg-[#111118] rounded-xl p-3 border border-[#1a1a24] mb-3">
-                      <div className="text-[9px] text-[#666] uppercase tracking-wider mb-1">Current Job</div>
+                      <div className="text-[9px] text-[#666] mb-1">Current job</div>
                       <div className="text-[12px] font-bold text-white">JOB-2026-014</div>
                       <div className="text-[10px] text-[#aaa] mt-1">Northampton → Leicester</div>
                       <div className="flex items-center gap-1 mt-2">
@@ -508,7 +530,7 @@ export default function Home() {
                       }} />
                       <div className="relative flex flex-col items-center gap-1">
                         <Navigation className="w-6 h-6 text-[#00FFD4]" />
-                        <span className="text-[9px] text-[#00FFD4] font-mono">NEXT STOP</span>
+                        <span className="text-[9px] text-[#00FFD4] font-mono">Next stop</span>
                         <span className="text-[8px] text-[#666]">Tap to navigate</span>
                       </div>
                       {/* Route line */}

@@ -55,10 +55,21 @@ export default function ResetPassword() {
 
     // supabase-js consumes the recovery hash by itself; give it the chance to
     // finish, and listen in case the session lands after this first check.
+    // A link without any recovery code can never work, so say so straight
+    // away instead of waiting for the timeout. Only the presence of the
+    // markers is checked; their values are never read.
+    const url = window.location.hash + window.location.search;
+    const hasRecoveryMarkers = /access_token|type=recovery|code=|error/.test(url);
+
     void (async () => {
       const { data } = await supabase.auth.getSession();
       if (!active) return;
-      if (data.session) admit();
+      if (data.session) {
+        admit();
+      } else if (!hasRecoveryMarkers && !settled.current) {
+        settled.current = true;
+        setPhase("no_session");
+      }
     })();
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -131,7 +142,7 @@ export default function ResetPassword() {
         {phase === "no_session" && (
           <div className="text-center space-y-3">
             <AlertCircle className="w-8 h-8 text-destructive mx-auto" />
-            <h2 className="text-xl font-bold">Recovery link is invalid</h2>
+            <h2 className="text-xl font-bold">This link is invalid or expired</h2>
             <p className="text-muted-foreground text-sm">
               This link is missing its recovery code, or it has already been
               used. Request a new one from the sign-in page.
@@ -147,7 +158,7 @@ export default function ResetPassword() {
             <div className="text-center space-y-2">
               <h2 className="text-xl font-bold">Set a new password</h2>
               <p className="text-muted-foreground text-sm">
-                Choose a new password for your Movido account.
+                Choose a new password for your MOViDO account.
               </p>
             </div>
 

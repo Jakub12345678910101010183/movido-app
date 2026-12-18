@@ -320,7 +320,7 @@ export default function AcceptInvitation() {
             <AlertCircle className="w-8 h-8 text-muted-foreground mx-auto" />
             <h2 className="text-xl font-bold">Sign in to continue</h2>
             <p className="text-muted-foreground text-sm">
-              You already have a Movido account. Sign in with it, then open your
+              You already have a MOViDO account. Sign in with it, then open your
               invitation link again to finish setting up.
             </p>
             <Link href="/login">
@@ -387,7 +387,7 @@ export default function AcceptInvitation() {
             <h2 className="text-xl font-bold">Your account is ready</h2>
             <Smartphone className="w-6 h-6 text-muted-foreground mx-auto" />
             <p className="text-muted-foreground text-sm">
-              Open the Movido Driver app on your phone and sign in with{" "}
+              Open the MOViDO driver screen at movidologistics.uk/driver on your phone and sign in with{" "}
               <span className="font-medium">{email}</span> and the password you
               just set. The dispatch centre is for office staff, so there is
               nothing more to do here.

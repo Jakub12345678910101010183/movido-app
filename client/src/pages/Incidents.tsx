@@ -223,7 +223,7 @@ export default function Incidents() {
             <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
             <h3 className="text-lg font-semibold mb-2">No incidents reported</h3>
             <p className="text-muted-foreground text-sm">
-              Driver incident reports will appear here in real time from the Movido driver screen.
+              Driver incident reports will appear here in real time from the MOViDO driver screen.
             </p>
           </div>
         )}
@@ -238,15 +238,15 @@ export default function Incidents() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-muted/30">
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Date/Time</th>
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Type</th>
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Driver</th>
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Vehicle</th>
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Job</th>
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Location</th>
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Status</th>
-                  <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Flags</th>
-                  <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Actions</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Date/Time</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Type</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Driver</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Vehicle</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Job</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Location</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Status</th>
+                  <th className="text-left p-4 text-xs font-medium text-muted-foreground">Flags</th>
+                  <th className="text-right p-4 text-xs font-medium text-muted-foreground">Actions</th>
                 </tr>
               </thead>
               <tbody>

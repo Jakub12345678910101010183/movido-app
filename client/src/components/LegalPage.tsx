@@ -17,12 +17,12 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 export default function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-terminal">
+    <div className="min-h-screen bg-terminal marketing">
       <Navbar />
       <main className="container max-w-3xl pt-28 pb-20">
         <h1 className="text-4xl font-bold mb-2">{title}</h1>
         <p className="text-sm text-muted-foreground mb-10">Last updated: {updated}</p>
-        <div className="space-y-10 text-sm leading-relaxed text-muted-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_strong]:text-foreground">
+        <div className="space-y-10 text-base text-muted-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_strong]:text-foreground">
           {children}
         </div>
       </main>

@@ -110,7 +110,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 <Truck className="w-4 h-4 text-primary" />
               </div>
               {!collapsed && (
-                <span className="font-bold tracking-tight text-sm">MOVIDO</span>
+                <span className="font-bold tracking-tight text-sm">MOViDO</span>
               )}
             </div>
           </Link>

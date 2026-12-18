@@ -361,13 +361,13 @@ export default function Drivers() {
           <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Driver</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Licence</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours Today (manual entry)</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours/Week (manual entry)</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider" title="Typed in by hand on the driver record, not counted from jobs">Deliveries (manual entry)</th>
-                <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Driver</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Status</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Licence</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours Today (manual entry)</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider" title="Typed in by hand on the driver record; not tachograph data">Hours/Week (manual entry)</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider" title="Typed in by hand on the driver record, not counted from jobs">Deliveries (manual entry)</th>
+                <th className="text-right p-4 text-xs font-medium text-muted-foreground tracking-wider">Actions</th>
               </tr></thead>
               <tbody>
                 {filteredDrivers.map((driver) => (
@@ -387,7 +387,7 @@ export default function Drivers() {
                             ? `${driver.name} already has an account`
                             : !driver.email
                             ? "Add an email address for this driver first"
-                            : "Invite driver to the Movido Driver app"
+                            : "Invite driver to the MOViDO driver screen"
                         }
                         className={
                           driver.user_id === null && driver.email
@@ -452,8 +452,8 @@ export default function Drivers() {
                 ?
               </p>
               <p className="text-xs text-muted-foreground">
-                The driver will receive a link to set up their account for the Movido
-                Driver app. The link is single use and expires. If it no longer
+                The driver will receive a link to set up their account for the MOViDO
+                driver screen. The link is single use and expires. If it no longer
                 works, send a new invitation.
               </p>
             </div>
@@ -487,7 +487,7 @@ export default function Drivers() {
               {!notifyDriver?.user_id && (
                 <div className="flex items-start gap-2 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-400">
                   <AlertOctagon className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>This driver has not set up the Movido Driver app yet, so they cannot receive notices.</span>
+                  <span>This driver has not set up their MOViDO driver screen yet, so they cannot receive notices.</span>
                 </div>
               )}
               {notifyDriver?.user_id && (

@@ -340,7 +340,7 @@ export default function Messenger() {
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
                 <MessageSquare className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <h3 className="text-lg font-semibold mb-1">Movido Messenger</h3>
+                <h3 className="text-lg font-semibold mb-1">MOViDO Messenger</h3>
                 <p className="text-sm">Select a contact to start messaging</p>
                 <p className="text-xs mt-2">Drivers reply from their driver workspace; every dispatcher sees the thread.</p>
               </div>

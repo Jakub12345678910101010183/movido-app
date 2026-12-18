@@ -225,7 +225,7 @@ export default function FuelReports() {
                 <Fuel className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-40" />
                 <h3 className="text-lg font-semibold mb-2">No fuel logs</h3>
                 <p className="text-sm text-muted-foreground">
-                  Driver fuel logs will appear here in real-time from the Movido Driver App.
+                  Driver fuel logs will appear here in real time from the MOViDO driver screen.
                 </p>
               </div>
             ) : (
@@ -244,14 +244,14 @@ export default function FuelReports() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-border bg-muted/30">
-                        <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Date/Time</th>
-                        <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Driver</th>
-                        <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Vehicle</th>
-                        <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Type</th>
-                        <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Litres</th>
-                        <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Cost</th>
-                        <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Mileage</th>
-                        <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Station</th>
+                        <th className="text-left p-4 text-xs font-medium text-muted-foreground">Date/Time</th>
+                        <th className="text-left p-4 text-xs font-medium text-muted-foreground">Driver</th>
+                        <th className="text-left p-4 text-xs font-medium text-muted-foreground">Vehicle</th>
+                        <th className="text-left p-4 text-xs font-medium text-muted-foreground">Type</th>
+                        <th className="text-right p-4 text-xs font-medium text-muted-foreground">Litres</th>
+                        <th className="text-right p-4 text-xs font-medium text-muted-foreground">Cost</th>
+                        <th className="text-right p-4 text-xs font-medium text-muted-foreground">Mileage</th>
+                        <th className="text-left p-4 text-xs font-medium text-muted-foreground">Station</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -347,12 +347,12 @@ export default function FuelReports() {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-border bg-muted/30">
-                      <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Driver</th>
-                      <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Fill-ups</th>
-                      <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Total Litres</th>
-                      <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Total Cost</th>
-                      <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Avg/Fill</th>
-                      <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Cost Bar</th>
+                      <th className="text-left p-4 text-xs font-medium text-muted-foreground">Driver</th>
+                      <th className="text-right p-4 text-xs font-medium text-muted-foreground">Fill-ups</th>
+                      <th className="text-right p-4 text-xs font-medium text-muted-foreground">Total Litres</th>
+                      <th className="text-right p-4 text-xs font-medium text-muted-foreground">Total Cost</th>
+                      <th className="text-right p-4 text-xs font-medium text-muted-foreground">Avg/Fill</th>
+                      <th className="text-left p-4 text-xs font-medium text-muted-foreground">Cost Bar</th>
                     </tr>
                   </thead>
                   <tbody>

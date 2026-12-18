@@ -214,7 +214,7 @@ export default function TrackingPage() {
               <Truck className="w-4 h-4 text-cyan-400" />
             </div>
             <div>
-              <h1 className="font-bold text-sm">MOVIDO Tracking</h1>
+              <h1 className="font-bold text-sm">MOViDO Tracking</h1>
               <p className="text-xs text-gray-500">{data.job.reference}</p>
             </div>
           </div>
@@ -229,7 +229,7 @@ export default function TrackingPage() {
         {/* ETA Banner */}
         {data.job.status !== "completed" && etaDisplay && (
           <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-6 text-center">
-            <p className="text-xs text-cyan-400 uppercase tracking-wider mb-1">Estimated Arrival</p>
+            <p className="text-xs text-cyan-400 tracking-wider mb-1">Estimated Arrival</p>
             <p className="text-4xl font-mono font-bold text-cyan-400">{etaDisplay}</p>
             {data.job.eta && (
               <p className="text-sm text-gray-400 mt-1">
@@ -316,7 +316,7 @@ export default function TrackingPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Delivery info */}
           <div className="bg-[#111118] rounded-xl border border-gray-800 p-4">
-            <h4 className="text-xs text-gray-500 uppercase mb-3">Delivery Details</h4>
+            <h4 className="text-xs text-gray-500 mb-3">Delivery Details</h4>
             <div className="space-y-3">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-cyan-400 mt-0.5" />
@@ -332,7 +332,7 @@ export default function TrackingPage() {
           {/* Driver info */}
           {data.driver && (
             <div className="bg-[#111118] rounded-xl border border-gray-800 p-4">
-              <h4 className="text-xs text-gray-500 uppercase mb-3">Your Driver</h4>
+              <h4 className="text-xs text-gray-500 mb-3">Your Driver</h4>
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">

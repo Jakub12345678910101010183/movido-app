@@ -2,11 +2,12 @@
  * AI Route Demo Component - Terminal Noir Design
  * Interactive demo: sequencing an 8-drop multi-stop route out of Northampton.
  *
- * The demo is illustrative, but its numbers are not invented: distances are
- * great-circle legs between the real coordinates below, scaled by a typical
- * UK road-to-crow-flies factor, and the "optimised" order is computed in the
- * browser (nearest neighbour + 2-opt). The product itself is not limited to
- * eight stops — this is simply the demo route.
+ * The demo is an illustration. Distances are great-circle legs between the
+ * coordinates below, scaled by a typical UK road-to-crow-flies factor, and the
+ * optimised order is computed in the browser (nearest neighbour + 2-opt). The
+ * starting order is mixed on purpose, so the saving shown is not a customer
+ * result. The locations are public sites used as examples only; the page says
+ * so next to the list.
  */
 
 import { useState, useMemo } from "react";
@@ -24,13 +25,13 @@ type Drop = { id: number; name: string; address: string; lat: number; lng: numbe
 
 const DEPOT: Drop = {
   id: 0,
-  name: "Movido Depot, Northampton",
+  name: "Example depot, Northampton",
   address: "Brackmills Industrial Estate, Northampton, NN4 7PB",
   lat: 52.2213,
   lng: -0.8573,
 };
 
-// Eight real distribution sites, listed in the order a customer sent them.
+// Eight example drop locations, in a deliberately mixed starting order.
 const sampleDrops: Drop[] = [
   { id: 1, name: "DHL Supply Chain, Daventry", address: "DIRFT, Daventry, NN6 7GX", lat: 52.3308, lng: -1.1805 },
   { id: 2, name: "Tesco DC, Milton Keynes", address: "Magna Park, Milton Keynes, MK17 8EW", lat: 52.0100, lng: -0.6720 },
@@ -150,7 +151,7 @@ export default function AIRouteDemo() {
           </div>
           <h2 className="text-4xl font-bold mb-4">Stop sequencing</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Watch MOViDO sequence an 8-drop multi-stop route out of Northampton. Distances are calculated from the real drop locations.
+            Watch MOViDO put an example route of 8 drops out of Northampton in order. Distances are estimated from the straight line distance between the drop locations.
           </p>
         </div>
 
@@ -158,12 +159,13 @@ export default function AIRouteDemo() {
           {/* Left: Drop List */}
           <div className="card-terminal p-6">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="font-semibold flex items-center gap-2">
+              <p className="font-semibold flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-primary" />
-                Delivery Drops ({sampleDrops.length})
-              </h3>
-              <span className="text-xs text-muted-foreground font-mono">START: NORTHAMPTON</span>
+                Delivery drops ({sampleDrops.length})
+              </p>
+              <span className="text-xs text-muted-foreground">Start: Northampton</span>
             </div>
+            <p className="text-xs text-muted-foreground -mt-4 mb-4">Example locations, no affiliation.</p>
             
             <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
               {sampleDrops.map((drop, index) => {
@@ -208,7 +210,7 @@ export default function AIRouteDemo() {
           <div className="space-y-6">
             {/* Progress / Status */}
             <div className="card-terminal p-6">
-              <h3 className="font-semibold mb-4">Optimization Status</h3>
+              <p className="font-semibold mb-4">Sequencing</p>
               
               {!isOptimizing && !isOptimized && (
                 <div className="text-center py-8">
@@ -225,7 +227,7 @@ export default function AIRouteDemo() {
               {isOptimizing && (
                 <div className="py-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-muted-foreground">Analyzing routes...</span>
+                    <span className="text-sm text-muted-foreground">Working out the order...</span>
                     <span className="font-mono text-primary">{progress}%</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
@@ -246,7 +248,7 @@ export default function AIRouteDemo() {
                 <div className="py-4">
                   <div className="flex items-center gap-2 text-green-500 mb-4">
                     <CheckCircle2 className="w-5 h-5" />
-                    <span className="font-medium">Optimization Complete</span>
+                    <span className="font-medium">Optimisation complete</span>
                   </div>
                   <Button variant="outline" onClick={reset} size="sm">
                     <RotateCcw className="w-4 h-4 mr-2" />
@@ -258,12 +260,12 @@ export default function AIRouteDemo() {
 
             {/* Metrics Comparison */}
             <div className="card-terminal p-6">
-              <h3 className="font-semibold mb-4">Route Comparison</h3>
+              <p className="font-semibold mb-4">Route comparison</p>
               
               <div className="grid grid-cols-2 gap-4">
                 {/* Original */}
                 <div className="p-4 rounded-lg bg-muted/30 border border-border">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Original Route</p>
+                  <p className="text-xs text-muted-foreground mb-3">Original route</p>
                   <div className="space-y-3">
                     <div>
                       <p className="text-2xl font-mono font-bold text-muted-foreground">{originalDistance} mi</p>
@@ -282,7 +284,7 @@ export default function AIRouteDemo() {
                     ? 'bg-primary/10 border-primary/50 glow-cyan-sm' 
                     : 'bg-muted/30 border-border'
                 }`}>
-                  <p className="text-xs text-primary uppercase tracking-wider mb-3">Optimized Route</p>
+                  <p className="text-xs text-primary mb-3">Optimised route</p>
                   <div className="space-y-3">
                     <div>
                       <p className={`text-2xl font-mono font-bold ${isOptimized ? 'text-primary' : 'text-muted-foreground'}`}>
@@ -306,11 +308,11 @@ export default function AIRouteDemo() {
                   <div className="flex items-center gap-4">
                     <TrendingDown className="w-8 h-8 text-green-500" />
                     <div>
-                      <p className="text-2xl font-bold text-green-500">{savings}% Reduction</p>
+                      <p className="text-2xl font-bold text-green-500">{savings}% shorter</p>
                       <p className="text-sm text-muted-foreground">
-                        Save {originalDistance - optimizedDistance} miles and ~{minutesSaved} minutes on this example route (road distance estimated from straight-line distance,
-                        {AVG_HGV_MPH} mph average)
+                        {originalDistance - optimizedDistance} miles and about {minutesSaved} minutes less on this example route. Road distance is estimated from straight line distance, at an average of {AVG_HGV_MPH} mph.
                       </p>
+                      <p className="text-xs text-muted-foreground mt-1">Illustration, not a customer result. The starting order is mixed on purpose.</p>
                     </div>
                   </div>
                 </div>

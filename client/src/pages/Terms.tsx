@@ -4,7 +4,7 @@ import { PROVIDER, mailto } from "@/lib/provider";
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of Service" updated="12 December 2026">
+    <LegalPage title="Terms of Service" updated="18 December 2026">
       <Section title="1. About these terms">
         <p>
           These terms apply to the MOViDO web application at movidologistics.uk ("the Service"), provided by
@@ -61,9 +61,9 @@ export default function Terms() {
           <li>
             Paid plans are charged per vehicle per month (or per year where offered) at the prices shown on the
             {" "}<Link href="/pricing" className="text-primary hover:underline">pricing page</Link> when you subscribe. Payments are
-            processed by Stripe.
+            processed by Stripe. No VAT is charged.
           </li>
-          <li>Subscriptions renew automatically until cancelled. To cancel, email us from the account owner's address; cancellation takes effect at the end of the billing period already paid for. We do not refund part-used periods, except where the law requires it.</li>
+          <li>Subscriptions renew automatically until cancelled. You can cancel at any time in Settings, Manage subscription (the Stripe billing portal), or by emailing us from the account owner's address. Cancellation takes effect at the end of the billing period already paid for. We do not refund part used periods, except where the law requires it.</li>
           <li>
             When a trial ends without a subscription, or a subscription is cancelled, you can still sign in, view and export
             your data, but you cannot add new jobs, vehicles or drivers until you subscribe. Nothing is deleted. If a payment

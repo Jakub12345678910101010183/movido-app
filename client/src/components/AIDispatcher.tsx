@@ -348,7 +348,7 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
           id: `ai-${Date.now()}`,
           role: "assistant",
           timestamp: now,
-          content: `✅ **${job.reference}** has been assigned to **${driver.name}**.\n\nJob status updated to "assigned". The driver will see this in their Movido app.`,
+          content: `✅ **${job.reference}** has been assigned to **${driver.name}**.\n\nJob status updated to "assigned". The driver will see this on their MOViDO driver screen.`,
         };
       }
 
@@ -768,7 +768,6 @@ export function AIDispatcher({ open, onClose, onPlanRoute }: AIDispatcherProps) 
                 fontSize: "10px",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.28)",
-                textTransform: "uppercase",
                 letterSpacing: "1px",
                 marginBottom: "8px",
               }}

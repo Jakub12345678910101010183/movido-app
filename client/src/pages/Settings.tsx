@@ -111,7 +111,7 @@ export default function Settings() {
         <div className="mb-8">
           <h1 className="text-2xl font-bold">Settings</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Configure your Movido preferences
+            Configure your MOViDO preferences
           </p>
         </div>
 
