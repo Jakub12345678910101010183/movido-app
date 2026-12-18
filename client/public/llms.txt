@@ -1,0 +1,31 @@
+# MOViDO
+
+> MOViDO is web based dispatch software for small UK haulage firms. Plan jobs with multiple stops, dispatch drivers, follow them on a live map, record daily vehicle walkaround checks and collect digital proof of delivery. Drivers use it in their phone's browser at movidologistics.uk/driver, with nothing to install.
+
+MOViDO is a product of Mario Builds AI, run by Mariusz Kozlowski as a sole trader in Northampton, UK. Contact: info@mariobuildsai.co.uk or 07446 377863.
+
+## Prices
+
+- Starter: £19 per vehicle per month, or £190 per vehicle per year. Jobs and dispatch, live driver map, driver screen, proof of delivery, daily vehicle checks, customer tracking links, email support.
+- Professional: £35 per vehicle per month, or £350 per vehicle per year. Everything in Starter plus the route planner with TomTom truck routing and live traffic, automatic arrival and departure records, reports and CSV export, incidents, fuel logs and maintenance, priority email support.
+- Enterprise: custom pricing for larger fleets.
+- Free trial: 14 days, all features, up to 5 vehicles, no card needed.
+- No VAT is charged.
+
+## Pages
+
+- [Home](https://www.movidologistics.uk/): overview of MOViDO
+- [Pricing](https://www.movidologistics.uk/pricing): plans, prices and FAQ
+- [Vehicle checks](https://www.movidologistics.uk/features/vehicle-checks): DVSA style daily walkaround checks on the driver's phone
+- [Proof of delivery](https://www.movidologistics.uk/features/proof-of-delivery): photo, signature and recipient name
+- [Route planner](https://www.movidologistics.uk/features/route-planner): stop ordering and TomTom truck routing
+- [Customer tracking](https://www.movidologistics.uk/features/customer-tracking): private tracking links for each delivery
+- [About](https://www.movidologistics.uk/about)
+- [Contact](https://www.movidologistics.uk/contact)
+- [Privacy Policy](https://www.movidologistics.uk/privacy)
+- [Terms of Service](https://www.movidologistics.uk/terms)
+
+## Notes
+
+- MOViDO is not a tachograph. Driving hours are recorded by hand and do not replace legal records.
+- Routes, ETAs and clean air zone markings are guidance only.

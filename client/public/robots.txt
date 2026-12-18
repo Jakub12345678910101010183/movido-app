@@ -1,4 +1,18 @@
+# All crawlers, including AI search and AI assistants, follow the same rules.
+# The bots named below are listed explicitly so the choice is visible.
 User-agent: *
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 Allow: /
 Disallow: /auth/
 Disallow: /accept-invitation
@@ -23,5 +37,6 @@ Disallow: /incidents
 Disallow: /fuel-reports
 Disallow: /document-scanner
 Disallow: /wtd
+Disallow: /app-shell
 
 Sitemap: https://www.movidologistics.uk/sitemap.xml
