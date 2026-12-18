@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && cp dist/public/index.html dist/public/404.html",
+    "build": "vite build && vite build --ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
     "check": "tsc --noEmit",
     "format": "prettier --write .",

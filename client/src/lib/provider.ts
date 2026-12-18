@@ -11,7 +11,13 @@ export const PROVIDER = {
   website: "https://mariobuildsai.co.uk",
   websiteLabel: "mariobuildsai.co.uk",
   email: "info@mariobuildsai.co.uk",
+  /** Same public number as on mariobuildsai.co.uk. */
+  phone: "07446 377863",
+  phoneE164: "+447446377863",
+  instagram: "https://www.instagram.com/mario.buildsai/",
 } as const;
+
+export const tel = () => `tel:${PROVIDER.phoneE164}`;
 
 export const mailto = (subject?: string) =>
   `mailto:${PROVIDER.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;

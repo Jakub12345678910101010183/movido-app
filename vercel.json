@@ -3,22 +3,20 @@
   "outputDirectory": "dist/public",
   "installCommand": "npm install --legacy-peer-deps",
   "framework": "vite",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/presentation",
-      "destination": "/presentation.html"
-    },
-    {
-      "source": "/:page(dashboard|fleet|drivers|jobs|routes|pod|messenger|alerts|analytics|reports|settings|team|maintenance|vehicle-checks|incidents|fuel-reports|document-scanner|wtd|driver|login|pricing|privacy|terms|reset-password|accept-invitation)",
-      "destination": "/index.html"
+      "source": "/:page(dashboard|fleet|drivers|jobs|routes|pod|messenger|alerts|analytics|reports|settings|team|maintenance|vehicle-checks|incidents|fuel-reports|document-scanner|wtd|driver|login|reset-password|accept-invitation)",
+      "destination": "/app-shell.html"
     },
     {
       "source": "/auth/callback",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/track/:token",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     }
   ],
   "redirects": [
@@ -62,6 +60,41 @@
         {
           "key": "Content-Security-Policy-Report-Only",
           "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://api.tomtom.com https://*.tomtom.com https://js.stripe.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://vercel.live; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.tomtom.com https://*.tomtom.com; font-src 'self' data: https://fonts.gstatic.com https://api.tomtom.com https://*.tomtom.com; img-src 'self' data: blob: https://*.supabase.co https://api.tomtom.com https://*.tomtom.com https://*.stripe.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.tomtom.com https://*.tomtom.com https://api.stripe.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://vercel.live; frame-src https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://vercel.live; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(self), camera=(self), microphone=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/:page(dashboard|fleet|drivers|jobs|routes|pod|messenger|alerts|analytics|reports|settings|team|maintenance|vehicle-checks|incidents|fuel-reports|document-scanner|wtd|driver|login|reset-password|accept-invitation|app-shell|404)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(auth|track)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },
@@ -71,6 +104,42 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/icons/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/security.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
         }
       ]
     }

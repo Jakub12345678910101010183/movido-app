@@ -13,6 +13,7 @@ const navLinks = [
   { href: "/#how-it-works", label: "How it Works" },
   { href: "/#driver-app", label: "For drivers" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Navbar() {
@@ -24,13 +25,11 @@ export default function Navbar() {
       <div className="container">
         <nav className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/">
-            <div className="flex items-center gap-2 group cursor-pointer">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center group-hover:glow-cyan-sm transition-all">
-                <Truck className="w-4 h-4 text-primary" />
-              </div>
-              <span className="font-bold text-lg tracking-tight">MOVIDO</span>
-            </div>
+          <Link href="/" className="flex items-center gap-2 group" aria-label="MOViDO home">
+            <span className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center group-hover:glow-cyan-sm transition-all">
+              <Truck className="w-4 h-4 text-primary" />
+            </span>
+            <span className="font-bold text-lg tracking-tight">MOViDO</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -62,7 +61,7 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2"
+            className="md:hidden p-3 -mr-2"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -78,12 +77,12 @@ export default function Navbar() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  className="py-2 text-base text-muted-foreground hover:text-foreground transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {link.label}
