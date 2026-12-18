@@ -480,7 +480,7 @@ export default function DocumentScanner() {
               {/* Tips */}
               {!currentScan && !isScanning && (
                 <div className="card-terminal p-4 space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Best results:</p>
+                  <p className="text-xs font-medium text-muted-foreground tracking-wider">Best results:</p>
                   {[
                     "Flat, unfolded document",
                     "Good lighting — no shadows",
@@ -546,7 +546,7 @@ export default function DocumentScanner() {
                   {/* Raw text */}
                   <div className="card-terminal p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-medium text-muted-foreground uppercase">Raw OCR Text</span>
+                      <span className="text-xs font-medium text-muted-foreground">Raw OCR Text</span>
                       <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={copyAll}>
                         <Clipboard className="w-3 h-3 mr-1" />Copy All
                       </Button>

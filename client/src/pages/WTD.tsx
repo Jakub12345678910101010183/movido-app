@@ -233,7 +233,7 @@ export default function WTD() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Driver List */}
           <div className="lg:col-span-2 space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-3">Driver Status</h2>
+            <h2 className="text-sm font-medium text-muted-foreground tracking-wider mb-3">Driver Status</h2>
 
             {isLoading ? (
               <div className="flex items-center justify-center h-40">
@@ -347,7 +347,7 @@ export default function WTD() {
 
           {/* Detail Panel */}
           <div className="space-y-4">
-            <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+            <h2 className="text-sm font-medium text-muted-foreground tracking-wider">
               {selectedWTD ? selectedWTD.driverName : "Select a driver"}
             </h2>
 
@@ -368,7 +368,7 @@ export default function WTD() {
 
                 {/* Detailed stats */}
                 <div className="card-terminal p-4 space-y-4">
-                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Hours Detail</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground tracking-wider">Hours Detail</h3>
 
                   {[
                     { label: "Today's Drive", value: selectedWTD.todayDriveHours, max: 9, unit: "h", warn: 7, danger: 9 },
@@ -390,7 +390,7 @@ export default function WTD() {
 
                 {/* Remaining time */}
                 <div className="card-terminal p-4 space-y-3">
-                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Time Remaining</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground tracking-wider">Time Remaining</h3>
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       { label: "Daily", value: selectedWTD.remainingDailyHours, warn: 1 },
@@ -410,7 +410,7 @@ export default function WTD() {
 
                 {/* Extended days */}
                 <div className="card-terminal p-4">
-                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Extended Days (10h) Used</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground tracking-wider mb-3">Extended Days (10h) Used</h3>
                   <div className="flex gap-2">
                     {[0, 1].map((i) => (
                       <div key={i} className={`flex-1 h-8 rounded flex items-center justify-center text-sm font-medium transition-colors ${i < selectedWTD.extendedDaysUsed ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" : "bg-muted/20 text-muted-foreground border border-white/5"}`}>
@@ -435,7 +435,7 @@ export default function WTD() {
                 {/* Violations */}
                 {selectedWTD.violations.length > 0 && (
                   <div className="card-terminal p-4 border border-red-500/20">
-                    <h3 className="text-xs font-medium text-red-400 uppercase tracking-wider mb-2 flex items-center gap-1">
+                    <h3 className="text-xs font-medium text-red-400 tracking-wider mb-2 flex items-center gap-1">
                       <XCircle className="w-3.5 h-3.5" /> Violations
                     </h3>
                     <div className="space-y-1.5">
@@ -449,7 +449,7 @@ export default function WTD() {
                 {/* Warnings */}
                 {selectedWTD.warnings.length > 0 && (
                   <div className="card-terminal p-4 border border-amber-500/20">
-                    <h3 className="text-xs font-medium text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-1">
+                    <h3 className="text-xs font-medium text-amber-400 tracking-wider mb-2 flex items-center gap-1">
                       <AlertTriangle className="w-3.5 h-3.5" /> Warnings
                     </h3>
                     <div className="space-y-1.5">
@@ -469,7 +469,7 @@ export default function WTD() {
 
             {/* EU Rules Quick Reference */}
             <div className="card-terminal p-4">
-              <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1">
+              <h3 className="text-xs font-medium text-muted-foreground tracking-wider mb-3 flex items-center gap-1">
                 <Shield className="w-3 h-3" /> Regulation Quick Ref
               </h3>
               <div className="space-y-2 text-xs">

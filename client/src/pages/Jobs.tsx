@@ -413,14 +413,14 @@ export default function Jobs() {
           <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Reference</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Customer</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Priority</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Pickup</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Delivery</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">ETA</th>
-                <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Reference</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Customer</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Status</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Priority</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Pickup</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">Delivery</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground tracking-wider">ETA</th>
+                <th className="text-right p-4 text-xs font-medium text-muted-foreground tracking-wider">Actions</th>
               </tr></thead>
               <tbody>
                 {filteredJobs.map((job) => (

@@ -193,13 +193,13 @@ export default function Maintenance() {
           <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Vehicle</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Type</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Description</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Scheduled</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Status</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Cost</th>
-                <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Actions</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Vehicle</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Type</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Description</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Scheduled</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Status</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Cost</th>
+                <th className="text-right p-4 text-xs font-medium text-muted-foreground">Actions</th>
               </tr></thead>
               <tbody>
                 {filtered.map((m) => (

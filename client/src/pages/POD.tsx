@@ -136,12 +136,12 @@ export default function POD() {
           <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Reference</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Customer</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Delivery Address</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Job Status</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">POD Status</th>
-                <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Actions</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Reference</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Customer</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Delivery Address</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Job Status</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">POD Status</th>
+                <th className="text-right p-4 text-xs font-medium text-muted-foreground">Actions</th>
               </tr></thead>
               <tbody>
                 {filtered.map((job) => {

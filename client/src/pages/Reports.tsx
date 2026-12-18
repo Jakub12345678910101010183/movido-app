@@ -282,11 +282,11 @@ export default function Reports() {
           <div className="card-terminal overflow-x-auto">
             <table className="w-full">
               <thead><tr className="border-b border-border bg-muted/30">
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Name</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Type</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Rows</th>
-                <th className="text-left p-4 text-xs font-medium text-muted-foreground uppercase">Generated</th>
-                <th className="text-right p-4 text-xs font-medium text-muted-foreground uppercase">Actions</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Name</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Type</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Rows</th>
+                <th className="text-left p-4 text-xs font-medium text-muted-foreground">Generated</th>
+                <th className="text-right p-4 text-xs font-medium text-muted-foreground">Actions</th>
               </tr></thead>
               <tbody>
                 {reports.map((r) => (

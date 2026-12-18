@@ -675,7 +675,7 @@ function DriverMessages({ userId }: { userId: string | undefined }) {
             return (
               <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${mine ? "bg-primary/20" : m.recipient_id === "broadcast" ? "bg-amber-500/15" : "bg-muted/40"}`}>
-                  {!mine && <p className="text-[10px] uppercase text-muted-foreground">{m.recipient_id === "broadcast" ? "Broadcast" : "Dispatch"}</p>}
+                  {!mine && <p className="text-[10px] text-muted-foreground">{m.recipient_id === "broadcast" ? "Broadcast" : "Dispatch"}</p>}
                   <p className="whitespace-pre-wrap break-words">{m.content}</p>
                   <p className="text-[10px] text-muted-foreground text-right mt-0.5">
                     {new Date(m.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}

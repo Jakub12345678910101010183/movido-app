@@ -478,7 +478,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
           {/* Waypoints list */}
           <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", scrollbarWidth: "thin", scrollbarColor: "rgba(6,182,212,0.2) transparent" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-              <span style={{ fontSize: "11px", fontWeight: 600, color: "rgba(255,255,255,0.3)", textTransform: "uppercase", letterSpacing: "1px" }}>
+              <span style={{ fontSize: "11px", fontWeight: 600, color: "rgba(255,255,255,0.3)", letterSpacing: "1px" }}>
                 Waypoints ({waypoints.length})
               </span>
               {waypoints.length > 0 && (
@@ -543,7 +543,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
 
           {/* HGV Constraints */}
           <div style={{ padding: "12px 16px", borderTop: "1px solid rgba(255,255,255,0.06)", flexShrink: 0 }}>
-            <p style={{ fontSize: "10px", fontWeight: 600, color: "rgba(255,255,255,0.28)", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px" }}>HGV Constraints</p>
+            <p style={{ fontSize: "10px", fontWeight: 600, color: "rgba(255,255,255,0.28)", letterSpacing: "1px", marginBottom: "8px" }}>HGV Constraints</p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
               <div>
                 <Label style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)" }}>Height (m)</Label>
@@ -705,7 +705,7 @@ export function AIRoutePlanner({ open, onClose, onSaveJob }: AIRoutePlannerProps
             border: "1px solid rgba(255,255,255,0.1)", borderRadius: "10px",
             padding: "10px 14px",
           }}>
-            <p style={{ fontSize: "10px", fontWeight: 600, color: "rgba(255,255,255,0.3)", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "7px" }}>Legend</p>
+            <p style={{ fontSize: "10px", fontWeight: 600, color: "rgba(255,255,255,0.3)", letterSpacing: "1px", marginBottom: "7px" }}>Legend</p>
             {[
               { color: "#22c55e", label: "Pickup" },
               { color: "#f59e0b", label: "Delivery" },
